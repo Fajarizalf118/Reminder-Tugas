@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengingat Tugas Kuliah</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0a3d62;
+            --secondary: #38b6d4;
+            --accent: #00a8e8;
+            --success: #86efac;
+            --warning: #fcd34d;
+            --danger: #f87171;
+            --text-dark: #1f2937;
+            --text-light: #f9fafb;
+            --bg-light: #f5f7fa;
+            --bg-card: #ffffff;
+            --shadow: 0 10px 25px rgba(10, 61, 98, 0.15);
+            --shadow-sm: 0 4px 12px rgba(10, 61, 98, 0.08);
+        }
+
+        body.dark-mode {
+            --primary: #38b6d4;
+            --secondary: #0a3d62;
+            --accent: #00d4ff;
+            --text-dark: #f9fafb;
+            --text-light: #1f2937;
+            --bg-light: #0f172a;
+            --bg-card: #1e293b;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Trebuchet MS', sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #e8f4f8 100%);
+            color: var(--text-dark);
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, var(--bg-light) 0%, #1a2f4a 100%);
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: var(--bg-card);
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text-light);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--secondary);
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .greeting {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+            line-height: 1.3;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            color: var(--text-light);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(1.1);
+        }
+
+        .progress-section {
+            margin-bottom: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, #4ade80 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .form-section {
+            padding: 18px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--secondary);
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+            opacity: 0.8;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--secondary);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--bg-card);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(10, 61, 98, 0.3);
+        }
+
+        body.dark-mode .form-group input:focus,
+        body.dark-mode .form-group textarea:focus {
+            box-shadow: 0 0 10px rgba(56, 182, 212, 0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 11px 16px;
+        }
+
+        .btn-add {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text-light);
+            box-shadow: var(--shadow-sm);
+            min-width: 120px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: var(--secondary);
+            color: var(--text-dark);
+            opacity: 0.7;
+        }
+
+        .btn-cancel:hover {
+            opacity: 1;
+        }
+
+        .btn-export {
+            background: var(--success);
+            color: var(--text-dark);
+            flex: 0.6;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 8px;
+            padding: 12px 18px;
+            background: var(--secondary);
+            overflow-x: auto;
+            border-bottom: 1px solid var(--secondary);
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: var(--bg-card);
+            color: var(--text-dark);
+            border: 2px solid var(--secondary);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--text-light);
+        }
+
+        .tasks-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-dark);
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        .task-item {
+            background: var(--bg-card);
+            border: 2px solid var(--secondary);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.3s ease;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            border-style: dashed;
+        }
+
+        .task-item.late {
+            border-left: 5px solid var(--danger);
+            border-radius: 16px;
+        }
+
+        .task-item.urgent {
+            border-left: 5px solid var(--warning);
+            border-radius: 16px;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-dark);
+            flex: 1;
+            line-height: 1.3;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .task-status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-on-time {
+            background: rgba(134, 239, 172, 0.2);
+            color: #16a34a;
+        }
+
+        .status-urgent {
+            background: rgba(252, 211, 77, 0.2);
+            color: #ca8a04;
+        }
+
+        .status-late {
+            background: rgba(248, 113, 113, 0.2);
+            color: #dc2626;
+        }
+
+        .status-completed {
+            background: rgba(134, 239, 172, 0.2);
+            color: #16a34a;
+        }
+
+        .task-course {
+            display: inline-block;
+            background: var(--primary);
+            color: var(--text-light);
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .task-meta {
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0.7;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .countdown {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(0, 168, 232, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+
+        body.dark-mode .countdown {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .task-notes {
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0.7;
+            font-style: italic;
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--secondary);
+            border-radius: 10px;
+            display: none;
+            line-height: 1.4;
+        }
+
+        body.dark-mode .task-notes {
+            background: rgba(10, 61, 98, 0.3);
+            color: var(--text-light);
+            opacity: 0.8;
+        }
+
+        .task-notes.show {
+            display: block;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            flex: 1;
+            padding: 9px 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            min-width: 70px;
+        }
+
+        .btn-complete {
+            background: rgba(134, 239, 172, 0.2);
+            color: #16a34a;
+        }
+
+        .btn-complete:hover {
+            background: rgba(134, 239, 172, 0.4);
+        }
+
+        .btn-complete.undo {
+            background: rgba(0, 168, 232, 0.2);
+            color: var(--accent);
+        }
+
+        .btn-edit {
+            background: rgba(252, 211, 77, 0.2);
+            color: #ca8a04;
+        }
+
+        .btn-edit:hover {
+            background: rgba(252, 211, 77, 0.4);
+        }
+
+        .btn-delete {
+            background: rgba(248, 113, 113, 0.2);
+            color: #dc2626;
+        }
+
+        .btn-delete:hover {
+            background: rgba(248, 113, 113, 0.4);
+        }
+
+        .btn-notes {
+            background: rgba(0, 168, 232, 0.2);
+            color: var(--accent);
+        }
+
+        .btn-notes:hover {
+            background: rgba(0, 168, 232, 0.4);
+        }
+
+        .floating-add {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text-light);
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .floating-add.show {
+            display: flex;
+        }
+
+        .floating-add:hover {
+            transform: scale(1.15) rotateZ(90deg);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 450px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+        }
+
+        .modal p {
+            font-size: 14px;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--secondary);
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--bg-card);
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(10, 61, 98, 0.3);
+        }
+
+        body.dark-mode .modal-input:focus {
+            box-shadow: 0 0 10px rgba(56, 182, 212, 0.3);
+        }
+
+        .success-message {
+            background: rgba(134, 239, 172, 0.2);
+            color: #16a34a;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 13px;
+            border-left: 3px solid var(--success);
+            font-weight: 600;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideInDown 0.3s ease;
+        }
+
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 20px 15px;
+            }
+
+            .greeting {
+                font-size: 16px;
+            }
+
+            button {
+                font-size: 12px;
+            }
+
+            .btn-small {
+                font-size: 10px;
+                padding: 8px 10px;
+            }
+
+            .floating-add {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-top">
+                <div class="greeting" id="greeting">Selamat pagi! 👋</div>
+                <div class="header-buttons">
+                    <button class="btn-icon" onclick="showChangeNameModal()" title="Ubah Nama">👤</button>
+                    <button class="btn-icon" onclick="toggleDarkMode()" title="Dark Mode">🌙</button>
+                    <button class="btn-icon" onclick="showFormSection()" title="Tambah Tugas">➕</button>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-label">
+                    <span>Progres Tugas</span>
+                    <span id="progressText">0/0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section" id="formSection" style="display: none;">
+            <div class="success-message" id="successMsg"></div>
+            
+            <div class="form-group">
+                <label>📌 Nama Tugas *</label>
+                <input type="text" id="taskName" placeholder="Contoh: Buat laporan penelitian">
+            </div>
+
+            <div class="form-group">
+                <label>📚 Mata Kuliah *</label>
+                <input type="text" id="courseName" placeholder="Contoh: Administrasi Bisnis">
+            </div>
+
+            <div class="form-group">
+                <label>📅 Tanggal Tenggat *</label>
+                <input type="date" id="dueDate">
+            </div>
+
+            <div class="form-group">
+                <label>⏰ Jam Tenggat *</label>
+                <input type="time" id="dueTime" value="23:59">
+            </div>
+
+            <div class="form-group">
+                <label>📝 Catatan (opsional)</label>
+                <textarea id="notes" placeholder="Tambahan, referensi, atau detail penting..."></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-add" onclick="addOrUpdateTask()">💾 Simpan Tugas</button>
+                <button class="btn-cancel" onclick="cancelEdit()" id="cancelBtn" style="display: none;">✕ Batal</button>
+                <button class="btn-export" onclick="exportToICS()">📥 ICS</button>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Semua</button>
+            <button class="filter-btn" data-filter="pending" onclick="setFilter('pending')">Belum Selesai</button>
+            <button class="filter-btn" data-filter="completed" onclick="setFilter('completed')">Selesai</button>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="tasks-section">
+            <div id="tasksList"></div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <p>✨ Tidak ada tugas. Santai dulu! ✨</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Add Button -->
+    <button class="floating-add" id="floatingAdd" onclick="showFormSection()">➕</button>
+
+    <!-- Modal Nama Pengguna (Pertama Kali) -->
+    <div class="modal show" id="nameModal">
+        <div class="modal-content">
+            <div class="modal-header">👋 Siapa nama kamu?</div>
+            <p>Masukkan nama panggilan agar kami tahu cara menyapa kamu dengan lebih baik.</p>
+            <input type="text" id="userNameInput" class="modal-input" placeholder="Contoh: Fajar, Rina, Budi..." autofocus>
+            <div class="btn-group">
+                <button class="btn-add" onclick="saveUserName()">Lanjut 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ubah Nama -->
+    <div class="modal" id="changeNameModal">
+        <div class="modal-content">
+            <div class="modal-header">✏️ Ubah Nama Panggilan</div>
+            <p>Masukkan nama panggilan baru kamu.</p>
+            <input type="text" id="changeNameInput" class="modal-input" placeholder="Nama panggilan...">
+            <div class="btn-group">
+                <button class="btn-add" onclick="updateUserName()">Simpan ✓</button>
+                <button class="btn-cancel" onclick="closeChangeNameModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">🗑️ Hapus Tugas</div>
+            <p>Apakah Anda yakin ingin menghapus tugas ini? Tindakan ini tidak bisa dibatalkan.</p>
+            <div class="btn-group">
+                <button class="btn-delete" onclick="confirmDelete()">Hapus</button>
+                <button class="btn-cancel" onclick="closeModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let editingId = null;
+        let deleteTaskId = null;
+        let currentFilter = 'all';
+        let userName = '';
+        let countdownIntervals = {};
+
+        // Update greeting sesuai waktu dan nama pengguna
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let greeting = '';
+            if (hour < 12) greeting = `Selamat pagi, ${userName}! 🌅`;
+            else if (hour < 17) greeting = `Selamat siang, ${userName}! ☀️`;
+            else if (hour < 19) greeting = `Selamat sore, ${userName}! 🌤️`;
+            else greeting = `Selamat malam, ${userName}! 🌙`;
+            document.getElementById('greeting').textContent = greeting;
+        }
+
+        // Simpan nama pengguna pertama kali
+        function saveUserName() {
+            const name = document.getElementById('userNameInput').value.trim();
+            if (!name) {
+                alert('⚠️ Mohon isi nama panggilan kamu');
+                return;
+            }
+            userName = name;
+            localStorage.setItem('userName', userName);
+            document.getElementById('nameModal').classList.remove('show');
+            updateGreeting();
+            loadTasks();
+            renderTasks();
+            setDefaultDate();
+            updateFloatingButton();
+            showSuccess('✅ Selamat datang, ' + userName + '!');
+        }
+
+        // Tampilkan modal ubah nama
+        function showChangeNameModal() {
+            document.getElementById('changeNameInput').value = userName;
+            document.getElementById('changeNameModal').classList.add('show');
+            document.getElementById('changeNameInput').focus();
+        }
+
+        // Tutup modal ubah nama
+        function closeChangeNameModal() {
+            document.getElementById('changeNameModal').classList.remove('show');
+        }
+
+        // Update nama pengguna
+        function updateUserName() {
+            const newName = document.getElementById('changeNameInput').value.trim();
+            if (!newName) {
+                alert('⚠️ Mohon isi nama panggilan baru');
+                return;
+            }
+            userName = newName;
+            localStorage.setItem('userName', userName);
+            updateGreeting();
+            closeChangeNameModal();
+            showSuccess('✅ Nama berhasil diubah!');
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Load pada awal (sebelum DOMContentLoaded)
+        window.addEventListener('DOMContentLoaded', function() {
+            // Load nama pengguna
+            const savedName = localStorage.getItem('userName');
+            if (savedName) {
+                userName = savedName;
+                document.getElementById('nameModal').classList.remove('show');
+                updateGreeting();
+                loadTasks();
+                renderTasks();
+                setDefaultDate();
+                updateFloatingButton();
+            } else {
+                document.getElementById('userNameInput').focus();
+            }
+
+            // Load dark mode preference
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+
+            setInterval(updateGreeting, 60000);
+            setInterval(updateCountdowns, 1000);
+        });
+
+        function setDefaultDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('dueDate').value = `${year}-${month}-${day}`;
+        }
+
+        function showFormSection() {
+            const formSection = document.getElementById('formSection');
+            formSection.style.display = formSection.style.display === 'none' ? 'block' : 'none';
+            if (formSection.style.display === 'block') {
+                formSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function updateFloatingButton() {
+            const floatingBtn = document.getElementById('floatingAdd');
+            const tasksSection = document.querySelector('.tasks-section');
+            floatingBtn.classList.toggle('show', tasksSection.scrollHeight > 200);
+        }
+
+        function addOrUpdateTask() {
+            const name = document.getElementById('taskName').value.trim();
+            const course = document.getElementById('courseName').value.trim();
+            const dueDate = document.getElementById('dueDate').value;
+            const dueTime = document.getElementById('dueTime').value;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!name || !course || !dueDate || !dueTime) {
+                alert('⚠️ Mohon isi semua kolom yang bertanda (*)');
+                return;
+            }
+
+            const task = {
+                id: editingId || Date.now(),
+                name,
+                course,
+                dueDate,
+                dueTime,
+                notes,
+                completed: editingId ? tasks.find(t => t.id === editingId).completed : false,
+                createdAt: editingId ? tasks.find(t => t.id === editingId).createdAt : new Date().toISOString()
+            };
+
+            if (editingId) {
+                tasks = tasks.map(t => t.id === editingId ? task : t);
+                showSuccess('✏️ Tugas diperbarui');
+            } else {
+                tasks.push(task);
+                showSuccess('✅ Tugas ditambahkan');
+            }
+
+            saveTasks();
+            renderTasks();
+            clearForm();
+            document.getElementById('formSection').style.display = 'none';
+        }
+
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+
+            document.getElementById('taskName').value = task.name;
+            document.getElementById('courseName').value = task.course;
+            document.getElementById('dueDate').value = task.dueDate;
+            document.getElementById('dueTime').value = task.dueTime;
+            document.getElementById('notes').value = task.notes;
+
+            editingId = id;
+            document.querySelector('.btn-add').textContent = '💾 Perbarui Tugas';
+            document.getElementById('cancelBtn').style.display = 'block';
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('formSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            clearForm();
+        }
+
+        function clearForm() {
+            document.getElementById('taskName').value = '';
+            document.getElementById('courseName').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('dueTime').value = '23:59';
+            setDefaultDate();
+
+            editingId = null;
+            document.querySelector('.btn-add').textContent = '💾 Simpan Tugas';
+            document.getElementById('cancelBtn').style.display = 'none';
+        }
+
+        function toggleComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+                showSuccess(task.completed ? '✅ Tugas ditandai selesai' : '↩️ Tugas dibatalkan');
+            }
+        }
+
+        function deleteTask(id) {
+            deleteTaskId = id;
+            document.getElementById('confirmModal').classList.add('show');
+        }
+
+        function confirmDelete() {
+            tasks = tasks.filter(t => t.id !== deleteTaskId);
+            saveTasks();
+            renderTasks();
+            closeModal();
+            showSuccess('🗑️ Tugas dihapus');
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+        }
+
+        function toggleNotes(id) {
+            const notesEl = document.getElementById(`notes-${id}`);
+            if (notesEl) {
+                notesEl.classList.toggle('show');
+            }
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filter);
+            });
+            renderTasks();
+        }
+
+        function getTaskStatus(task) {
+            const now = new Date();
+            const dueDateTime = new Date(`${task.dueDate}T${task.dueTime}`);
+            const timeDiff = dueDateTime - now;
+            const hoursDiff = timeDiff / (1000 * 60 * 60);
+
+            if (task.completed) return 'completed';
+            if (timeDiff < 0) return 'late';
+            if (hoursDiff <= 24) return 'urgent';
+            return 'on-time';
+        }
+
+        function formatDateTime(date, time) {
+            const d = new Date(`${date}T${time}`);
+            const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            
+            const dayName = days[d.getDay()];
+            const day = d.getDate();
+            const month = months[d.getMonth()];
+            const timeStr = time;
+
+            return `${dayName}, ${day} ${month} jam ${timeStr}`;
+        }
+
+        function getCountdown(task) {
+            const now = new Date();
+            const dueDateTime = new Date(`${task.dueDate}T${task.dueTime}`);
+            const timeDiff = dueDateTime - now;
+
+            if (task.completed) return '✅ Selesai';
+            if (timeDiff < 0) {
+                const absDiff = Math.abs(timeDiff);
+                const days = Math.floor(absDiff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((absDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                return `⏰ ${days}h ${hours}m terlambat`;
+            }
+
+            const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+
+            if (days > 0) return `⏳ ${days}h ${hours}j lagi`;
+            if (hours > 0) return `⏳ ${hours}j ${minutes}m lagi`;
+            return `⏳ ${minutes}m lagi`;
+        }
+
+        function updateCountdowns() {
+            document.querySelectorAll('[data-task-id]').forEach(el => {
+                const id = parseInt(el.dataset.taskId);
+                const task = tasks.find(t => t.id === id);
+                if (task) {
+                    const countdownEl = document.getElementById(`countdown-${id}`);
+                    if (countdownEl) {
+                        countdownEl.textContent = getCountdown(task);
+                    }
+                }
+            });
+        }
+
+        function renderTasks() {
+            const sortedTasks = [...tasks].sort((a, b) => {
+                const aTime = new Date(`${a.dueDate}T${a.dueTime}`);
+                const bTime = new Date(`${b.dueDate}T${b.dueTime}`);
+                return aTime - bTime;
+            });
+
+            const filteredTasks = sortedTasks.filter(task => {
+                if (currentFilter === 'completed') return task.completed;
+                if (currentFilter === 'pending') return !task.completed;
+                return true;
+            });
+
+            const completedCount = tasks.filter(t => t.completed).length;
+            const totalCount = tasks.length;
+            const percentage = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+
+            document.getElementById('progressText').textContent = `${completedCount}/${totalCount}`;
+            document.getElementById('progressFill').style.width = `${percentage}%`;
+
+            const tasksList = document.getElementById('tasksList');
+            tasksList.innerHTML = '';
+
+            if (filteredTasks.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('emptyState').style.display = 'none';
+
+            filteredTasks.forEach(task => {
+                const status = getTaskStatus(task);
+                const statusText = status === 'completed' ? '✅ Selesai' : status === 'late' ? '⏰ Terlambat' : status === 'urgent' ? '⚡ Mendesak' : '⏳ Tepat Waktu';
+                const statusClass = `status-${status}`;
+                const extraClass = status === 'late' && !task.completed ? 'late' : status === 'urgent' && !task.completed ? 'urgent' : '';
+
+                const taskEl = document.createElement('div');
+                taskEl.className = `task-item ${extraClass} ${task.completed ? 'completed' : ''}`;
+                taskEl.setAttribute('data-task-id', task.id);
+
+                taskEl.innerHTML = `
+                    <div class="task-header">
+                        <div class="task-title">${escapeHtml(task.name)}</div>
+                    </div>
+                    <div class="task-course">${escapeHtml(task.course)}</div>
+                    <div class="task-meta">
+                        <div>📅 ${formatDateTime(task.dueDate, task.dueTime)}</div>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <span class="task-status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="countdown" id="countdown-${task.id}">${getCountdown(task)}</div>
+                    ${task.notes ? `<div class="task-notes" id="notes-${task.id}">${escapeHtml(task.notes)}</div>` : ''}
+                    <div class="task-actions">
+                        <button class="btn-small btn-complete ${task.completed ? 'undo' : ''}" onclick="toggleComplete(${task.id})">
+                            ${task.completed ? '↩️ Belum' : '✓ Selesai'}
+                        </button>
+                        <button class="btn-small btn-edit" onclick="editTask(${task.id})">✎ Edit</button>
+                        ${task.notes ? `<button class="btn-small btn-notes" onclick="toggleNotes(${task.id})">📝 Lihat</button>` : ''}
+                        <button class="btn-small btn-delete" onclick="deleteTask(${task.id})">🗑</button>
+                    </div>
+                `;
+
+                tasksList.appendChild(taskEl);
+            });
+
+            updateFloatingButton();
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function loadTasks() {
+            const saved = localStorage.getItem('tasks');
+            tasks = saved ? JSON.parse(saved) : [];
+        }
+
+        function showSuccess(message) {
+            const msgEl = document.getElementById('successMsg');
+            msgEl.textContent = message;
+            msgEl.classList.add('show');
+            setTimeout(() => {
+                msgEl.classList.remove('show');
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function exportToICS() {
+            if (tasks.length === 0) {
+                alert('⚠️ Tidak ada tugas untuk diekspor');
+                return;
+            }
+
+            let icsContent = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pengingat Tugas Kuliah//ID\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Tugas Kuliah\r\nX-WR-TIMEZONE:Asia/Jakarta\r\nX-WR-CALDESC:Pengingat tugas kuliah\r\n`;
+
+            tasks.forEach(task => {
+                const dueDateTime = new Date(`${task.dueDate}T${task.dueTime}`);
+                const uid = `task-${task.id}@pengingat-tugas`;
+                const dtstart = formatDateTimeForICS(dueDateTime);
+                const created = new Date(task.createdAt);
+                const dtstamp = formatDateTimeForICS(created);
+
+                const reminderTime = new Date(dueDateTime.getTime() - 24 * 60 * 60 * 1000);
+                const reminderDateTime = formatDateTimeForICS(reminderTime);
+
+                icsContent += `BEGIN:VEVENT\r\nUID:${uid}\r\nDTSTAMP:${dtstamp}\r\nDTSTART:${dtstart}\r\nSUMMARY:${escapeICS(task.name)} (${escapeICS(task.course)})\r\nDESCRIPTION:${escapeICS(task.notes || 'Mata Kuliah: ' + task.course)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-P1D\r\nDESCRIPTION:Pengingat: ${escapeICS(task.name)}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+            });
+
+            icsContent += `END:VCALENDAR`;
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `tugas-kuliah-${new Date().toISOString().split('T')[0]}.ics`;
+            link.click();
+
+            showSuccess('📥 File .ics berhasil diunduh');
+        }
+
+        function formatDateTimeForICS(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}${month}${day}T${hours}${minutes}${seconds}`;
+        }
+
+        function escapeICS(text) {
+            if (!text) return '';
+            return text
+                .replace(/\\/g, '\\\\')
+                .replace(/,/g, '\\,')
+                .replace(/;/g, '\\;')
+                .replace(/\n/g, '\\n')
+                .replace(/\r/g, '\\r');
+        }
+
+        // Allow Enter key to submit in modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const nameModal = document.getElementById('nameModal');
+                const changeNameModal = document.getElementById('changeNameModal');
+                if (nameModal.classList.contains('show')) {
+                    saveUserName();
+                } else if (changeNameModal.classList.contains('show')) {
+                    updateUserName();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
