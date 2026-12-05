@@ -5,68 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pengingat Tugas Kuliah</title>
 <style>
-:root{--bg:#f1f5fb;--card:#fff;--text:#1e293b;--muted:#64748b;--primary:#2563eb;--primary-d:#1d4ed8;--border:#e2e8f0;--danger:#dc2626;--ok:#16a34a;--warn:#f59e0b}
-body.dark{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--border:#334155}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:90px}
-header{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;padding:16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
-header svg{width:44px;height:44px;flex-shrink:0}
+:root{--bg1:#0b1f4d;--bg2:#3b82f6;--card:rgba(255,255,255,.94);--text:#0f1b3d;--muted:#64748b;--primary:#2563eb;--primary2:#60a5fa;--border:#e2e8f0;--soft:#eef4ff;--danger:#dc2626;--ok:#16a34a;--warn:#f59e0b;--shadow:0 8px 24px rgba(11,31,77,.18)}
+body.dark{--card:rgba(30,41,59,.95);--text:#e8eefc;--muted:#9fb0cf;--border:#334155;--soft:#0f1a33}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;background:linear-gradient(160deg,var(--bg1) 0%,#1e40af 45%,var(--bg2) 100%) fixed;padding-bottom:110px}
+body.dark{background:linear-gradient(160deg,#050b1c 0%,#0b1f4d 55%,#1e3a8a 100%) fixed}
+header{display:flex;align-items:center;gap:12px;padding:18px 16px 10px;color:#fff;max-width:600px;margin:0 auto}
+header svg{width:48px;height:48px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .htext{flex:1;min-width:0}
-.htext h1{font-size:17px}
+.htext h1{font-size:19px;letter-spacing:.2px}
 .htext p{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbtn{background:rgba(255,255,255,.2);border:none;color:#fff;width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
-.wrap{max-width:600px;margin:0 auto;padding:14px}
-.progress{background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid var(--border)}
-.progress .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
-.bar{height:8px;background:var(--border);border-radius:99px;overflow:hidden}
-.bar div{height:100%;background:var(--ok);width:0;transition:width .3s}
+.hbtn{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);color:#fff;width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;transition:.2s}
+.hbtn:active{transform:scale(.92)}
+.wrap{max-width:600px;margin:0 auto;padding:8px 14px}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px;animation:rise .4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.progress .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.bar{height:10px;background:var(--border);border-radius:99px;overflow:hidden}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:99px;transition:width .5s ease}
 .filters{display:flex;gap:8px;margin-bottom:12px}
-.filter-btn{flex:1;padding:9px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;font-size:14px;cursor:pointer}
-.filter-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.filter-btn{flex:1;padding:10px;border:none;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;font-size:14px;cursor:pointer;transition:.2s;backdrop-filter:blur(6px)}
+.filter-btn.active{background:#fff;color:var(--primary);font-weight:700;box-shadow:var(--shadow)}
 .tools{display:flex;gap:8px;margin-bottom:12px}
-.tools button{flex:1;padding:10px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;font-size:14px;cursor:pointer}
-.task{background:var(--card);border:1px solid var(--border);border-left:5px solid var(--primary);border-radius:12px;padding:12px;margin-bottom:10px}
+.tools button{flex:1;padding:11px;border:none;background:var(--card);color:var(--text);border-radius:12px;font-size:14px;cursor:pointer;box-shadow:var(--shadow);transition:.2s}
+.tools button:active{transform:scale(.97)}
+.task{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);border-left:6px solid var(--primary);animation:rise .4s ease both;transition:.2s}
 .task.late{border-left-color:var(--danger)}
 .task.urgent{border-left-color:var(--warn)}
-.task.completed{border-left-color:var(--ok);opacity:.7}
+.task.completed{border-left-color:var(--ok);opacity:.75}
 .task.completed .tname{text-decoration:line-through}
-.tname{font-weight:700;font-size:16px}
-.tcourse{color:var(--muted);font-size:14px;margin:2px 0 6px}
-.badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--border);margin:6px 0}
+.tname{font-weight:700;font-size:17px}
+.tcourse{color:var(--muted);font-size:14px;margin:3px 0 8px}
+.badge{display:inline-block;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--primary);margin:8px 0 4px;font-weight:600}
 .badge.late{background:#fee2e2;color:#991b1b}
 .badge.urgent{background:#fef3c7;color:#92400e}
 .badge.completed{background:#dcfce7;color:#166534}
 .countdown{font-size:13px;color:var(--muted)}
-.notes{display:none;background:var(--bg);padding:8px;border-radius:8px;margin-top:8px;font-size:14px;white-space:pre-wrap}
+.notes{display:none;background:var(--soft);padding:10px;border-radius:10px;margin-top:8px;font-size:14px;white-space:pre-wrap}
 .notes.show{display:block}
-.actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.actions button{flex:1;min-width:70px;padding:9px;border:none;border-radius:8px;font-size:13px;cursor:pointer;background:var(--border);color:var(--text)}
-.actions .ok{background:var(--ok);color:#fff}
+.actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.actions button{flex:1;min-width:70px;padding:10px;border:none;border-radius:10px;font-size:13px;cursor:pointer;background:var(--soft);color:var(--text);transition:.2s}
+.actions button:active{transform:scale(.95)}
+.actions .ok{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}
 .actions .del{background:#fee2e2;color:var(--danger)}
-.empty{text-align:center;color:var(--muted);padding:40px 10px;display:none}
-.fab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;z-index:20}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.empty{text-align:center;color:#fff;padding:40px 10px;display:none;font-size:15px;line-height:1.8}
+.fab{position:fixed;right:20px;bottom:22px;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#fff,#dbeafe);color:var(--primary);border:none;font-size:32px;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer;z-index:20;transition:.2s}
+.fab:active{transform:scale(.9) rotate(90deg)}
+.modal{position:fixed;inset:0;background:rgba(5,11,28,.6);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .modal.show{display:flex}
-.sheet{background:var(--card);width:100%;max-width:600px;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow-y:auto}
-.sheet h2{margin-bottom:12px;font-size:18px}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:600px;border-radius:24px 24px 0 0;padding:20px;max-height:92vh;overflow-y:auto;animation:slide .3s ease}
+@keyframes slide{from{transform:translateY(100%)}to{transform:none}}
+.sheet h2{margin-bottom:12px;font-size:19px}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:var(--bg);color:var(--text);font-family:inherit}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--border);border-radius:12px;font-size:16px;background:var(--soft);color:var(--text);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
 textarea{min-height:70px;resize:vertical}
 .row2{display:flex;gap:8px}
 .row2>div{flex:1}
 .btnrow{display:flex;gap:8px;margin-top:16px}
-.btn{flex:1;padding:12px;border:none;border-radius:10px;font-size:15px;cursor:pointer;background:var(--border);color:var(--text)}
-.btn.primary{background:var(--primary);color:#fff}
+.btn{flex:1;padding:13px;border:none;border-radius:12px;font-size:15px;cursor:pointer;background:var(--soft);color:var(--text)}
+.btn.primary{background:linear-gradient(135deg,var(--primary),#1d4ed8);color:#fff}
 .btn.danger{background:var(--danger);color:#fff}
-.clist{margin-top:10px}
-.citem{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.citem{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
 .citem .ic{font-size:22px}
 .citem .nm{flex:1}
 .citem button{background:#fee2e2;color:var(--danger);border:none;border-radius:8px;padding:7px 10px;cursor:pointer}
 .emojis{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.emojis button{font-size:22px;padding:6px 8px;border:2px solid var(--border);border-radius:10px;background:var(--bg);cursor:pointer}
+.emojis button{font-size:22px;padding:6px 8px;border:2px solid var(--border);border-radius:10px;background:var(--soft);cursor:pointer}
 .emojis button.sel{border-color:var(--primary);background:#dbeafe}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#0b1f4d;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
@@ -86,7 +93,7 @@ textarea{min-height:70px;resize:vertical}
 </header>
 
 <div class="wrap">
-  <div class="progress">
+  <div class="card progress">
     <div class="row"><span>Progres tugas selesai</span><b id="progressText">0/0</b></div>
     <div class="bar"><div id="progressFill"></div></div>
   </div>
@@ -105,7 +112,6 @@ textarea{min-height:70px;resize:vertical}
 
 <button class="fab" onclick="openTaskForm()" aria-label="Tambah tugas">+</button>
 
-<!-- Modal nama -->
 <div class="modal" id="nameModal"><div class="sheet">
   <h2>👋 Siapa namamu?</h2>
   <label>Nama panggilan</label>
@@ -113,7 +119,6 @@ textarea{min-height:70px;resize:vertical}
   <div class="btnrow"><button class="btn primary" onclick="saveUserName()">Simpan</button></div>
 </div></div>
 
-<!-- Modal tugas -->
 <div class="modal" id="taskModal"><div class="sheet">
   <h2 id="formTitle">Tambah Tugas</h2>
   <label>Nama tugas</label>
@@ -132,7 +137,6 @@ textarea{min-height:70px;resize:vertical}
   </div>
 </div></div>
 
-<!-- Modal mata kuliah -->
 <div class="modal" id="courseModal"><div class="sheet">
   <h2>📚 Kelola Mata Kuliah</h2>
   <label>Nama mata kuliah baru</label>
@@ -141,11 +145,10 @@ textarea{min-height:70px;resize:vertical}
   <div class="emojis" id="emojiPicker"></div>
   <div class="btnrow"><button class="btn primary" onclick="addCourse()">+ Tambah Mata Kuliah</button></div>
   <label style="margin-top:18px">Daftar mata kuliah</label>
-  <div class="clist" id="courseList"></div>
+  <div id="courseList"></div>
   <div class="btnrow"><button class="btn" onclick="closeModal('courseModal')">Tutup</button></div>
 </div></div>
 
-<!-- Modal hapus -->
 <div class="modal" id="confirmModal"><div class="sheet">
   <h2>🗑️ Hapus tugas ini?</h2>
   <p style="color:var(--muted)">Tugas yang dihapus tidak bisa dikembalikan.</p>
@@ -181,7 +184,6 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function openModal(id){document.getElementById(id).classList.add('show');}
 function closeModal(id){document.getElementById(id).classList.remove('show');}
 
-/* Sapaan */
 function updateGreeting(){
   const h=new Date().getHours();
   const w=h<11?'pagi':h<15?'siang':h<18?'sore':'malam';
@@ -195,14 +197,12 @@ function saveUserName(){
   closeModal('nameModal');updateGreeting();
 }
 
-/* Tema */
 function toggleTheme(){
   const d=document.body.classList.toggle('dark');
   localStorage.setItem('dark',d?'1':'0');
   document.getElementById('themeBtn').textContent=d?'☀️':'🌙';
 }
 
-/* Mata kuliah */
 function courseById(name){return courses.find(c=>c.name===name);}
 function fillCourseSelect(sel){
   const s=document.getElementById('fCourse');
@@ -238,7 +238,6 @@ function deleteCourse(id){
   saveCourses();renderCourseList();renderTasks();toast('Mata kuliah dihapus');
 }
 
-/* Tugas */
 function openTaskForm(){
   editId=null;
   document.getElementById('formTitle').textContent='Tambah Tugas';
@@ -291,7 +290,7 @@ function toggleComplete(id){
       'Tugas selesai. Kopi dan niat mendadakmu berjasa sekali hari ini.',
       'Hebat! Bukti bahwa “nanti dulu” ternyata bisa berubah jadi “sudah”.',
       'Satu langkah lebih dekat ke lulus. Jangan lupa istirahat juga!',
-      'Selesai juga! Dosen mungkin belum tahu, tapi kamu patut bangga.',
+      'Selesai juga! Janvan lupa buat self reward yaa!!!.',
       'Tugas berhasil dikalahkan. Giliran kamu menikmati istirahat.',
       'Siapa sangka kamu dan tugas ini akhirnya bisa berpisah? Mantap!'
     ];
@@ -371,7 +370,6 @@ function tickCountdowns(){
   tasks.forEach(t=>{const e=document.getElementById('cd-'+t.id);if(e)e.textContent=countdown(t);});
 }
 
-/* Ekspor ICS */
 function icsDate(d){
   const p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+'00';
@@ -400,7 +398,6 @@ function exportToICS(){
   toast('File .ics diunduh');
 }
 
-/* Mulai */
 document.addEventListener('DOMContentLoaded',function(){
   load();
   if(localStorage.getItem('dark')==='1'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='☀️';}
@@ -413,4 +410,4 @@ document.addEventListener('keydown',function(e){
 });
 </script>
 </body>
-                                    </html>
+  </html>
