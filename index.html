@@ -75,6 +75,8 @@ textarea{min-height:70px;resize:vertical}
 .emojis button.sel{border-color:var(--primary);background:#dbeafe}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#0b1f4d;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
+/* Gerakan kartu diatur oleh JavaScript. */
+#tasksList .task{animation:none;}
 </style>
 </head>
 <body>
@@ -160,342 +162,6 @@ textarea{min-height:70px;resize:vertical}
 
 <div class="toast" id="toast"></div>
 
-  <!-- STUDIVA: BERANDA + FOKUS HARI INI -->
-<style>
-  .sv-home {
-    margin: 6px 0 18px;
-    color: #fff;
-  }
-
-  .sv-intro {
-    padding: 16px 4px 18px;
-  }
-
-  .sv-kicker {
-    margin: 0 0 9px;
-    color: #bfdbfe;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: .17em;
-    text-transform: uppercase;
-  }
-
-  .sv-intro h2 {
-    margin: 0;
-    font-size: clamp(26px, 6vw, 38px);
-    line-height: 1.12;
-    letter-spacing: -.045em;
-    overflow-wrap: anywhere;
-  }
-
-  .sv-summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 13px;
-  }
-
-  .sv-chip {
-    padding: 6px 10px;
-    border: 1px solid #ffffff30;
-    border-radius: 999px;
-    background: #0b1f4d75;
-    color: #eff6ff;
-    font-size: 12px;
-  }
-
-  .sv-chip[data-overdue="true"] {
-    background: #482631;
-    border-color: #fca5a570;
-    color: #fecaca;
-  }
-
-  .sv-focus {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: clamp(17px, 5vw, 25px);
-    border: 1px solid #93c5fd55;
-    border-radius: 24px;
-    background:
-      radial-gradient(ellipse at 97% 0%, #2563eb75, transparent 55%),
-      linear-gradient(145deg, #122d5c, #071529 75%);
-    box-shadow: 0 18px 38px #040f2959, inset 0 1px 0 #ffffff22;
-  }
-
-  body.dark .sv-focus {
-    background:
-      radial-gradient(ellipse at 97% 0%, #2563eb55, transparent 55%),
-      linear-gradient(145deg, #0e2345, #050d1c 75%);
-  }
-
-  .sv-focus::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: -85px;
-    right: -65px;
-    width: 215px;
-    height: 215px;
-    border: 1px solid #93c5fd33;
-    border-radius: 50%;
-    box-shadow: 0 0 0 24px #93c5fd16, 0 0 0 48px #93c5fd0d;
-    pointer-events: none;
-  }
-
-  .sv-focus-top, .sv-focus-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .sv-focus-top .sv-kicker { margin: 0; }
-
-  .sv-focus-state {
-    padding: 5px 9px;
-    border-radius: 999px;
-    background: #dbeafe;
-    color: #123366;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .sv-focus-main {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 12px;
-    align-items: center;
-    margin: 19px 0;
-  }
-
-  .sv-focus-icon {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border: 1px solid #93c5fd55;
-    border-radius: 15px;
-    background: #93c5fd25;
-    font-size: 24px;
-  }
-
-  .sv-focus h3 {
-    margin: 0 0 4px;
-    font-size: clamp(19px, 5vw, 27px);
-    line-height: 1.18;
-    letter-spacing: -.025em;
-    overflow-wrap: anywhere;
-  }
-
-  .sv-focus-course {
-    color: #c7daf5;
-    font-size: 13px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-
-  .sv-focus-bottom {
-    padding-top: 13px;
-    border-top: 1px solid #dbeafe30;
-  }
-
-  .sv-focus-deadline {
-    color: #eff6ff;
-    font-weight: 750;
-    font-size: 14px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sv-focus-action {
-    min-height: 44px;
-    padding: 0 13px;
-    border: 0;
-    border-radius: 11px;
-    background: #dbeafe;
-    color: #0b2450;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background .2s ease, transform .2s ease;
-  }
-
-  .sv-focus-action:hover { background: #fff; }
-  .sv-focus-action:active { transform: scale(.97); }
-  .sv-focus-action:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
-
-  #tasksList .task.sv-highlight {
-    outline: 3px solid #93c5fd;
-    outline-offset: 3px;
-    scroll-margin-top: 20px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sv-focus-action { transition: none; }
-  }
-</style>
-
-<section class="sv-home" id="svHome" aria-labelledby="svGreeting" hidden>
-  <div class="sv-intro">
-    <p class="sv-kicker">Studiva / Beranda</p>
-    <h2 id="svGreeting">Halo!</h2>
-    <div class="sv-summary">
-      <span class="sv-chip" id="svToday">0 tugas hari ini</span>
-      <span class="sv-chip" id="svLate">0 terlambat</span>
-    </div>
-  </div>
-
-  <article class="sv-focus" aria-labelledby="svFocusTitle">
-    <div class="sv-focus-top">
-      <p class="sv-kicker">Fokus Hari Ini</p>
-      <span class="sv-focus-state" id="svFocusState"></span>
-    </div>
-
-    <div class="sv-focus-main">
-      <span class="sv-focus-icon" id="svFocusIcon" aria-hidden="true">✦</span>
-      <div>
-        <h3 id="svFocusTitle"></h3>
-        <p class="sv-focus-course" id="svFocusCourse"></p>
-      </div>
-    </div>
-
-    <div class="sv-focus-bottom">
-      <p class="sv-focus-deadline" id="svFocusDeadline"></p>
-      <button type="button" class="sv-focus-action" id="svFocusAction">
-        Lihat tugas →
-      </button>
-    </div>
-  </article>
-</section>
-
-<script>
-(() => {
-  const el = id => document.getElementById(id);
-
-  function initStudivaHome() {
-    const home = el('svHome');
-    const list = el('tasksList');
-    const progress = document.querySelector('.wrap .progress');
-
-    if (!home || !list || !progress) return;
-
-    // Posisikan beranda di atas progres, tanpa mengubah susunan fitur lama.
-    progress.before(home);
-
-    let focusId = null;
-    let highlightTimer;
-
-    function refreshHome() {
-      const now = new Date();
-      const day = now.toDateString();
-
-      const pending = tasks
-        .filter(task => !task.completed)
-        .map(task => ({ task, due: dueOf(task) }))
-        .filter(item => Number.isFinite(item.due.getTime()))
-        .sort((a, b) => a.due - b.due);
-
-      const overdue = pending.filter(item => item.due < now);
-      const upcoming = pending.filter(item => item.due >= now);
-      const today = upcoming.filter(item => item.due.toDateString() === day);
-
-      // Dahulukan tenggat hari ini. Kalau kosong, tampilkan tenggat berikutnya.
-      // Tugas terlambat jadi fokus hanya jika tidak ada tenggat mendatang.
-      const focus = today[0] || upcoming[0] || overdue[0];
-
-      const hour = now.getHours();
-      const period = hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
-      el('svGreeting').textContent = `Selamat ${period}${userName ? ', ' + userName : ''}.`;
-
-      el('svToday').textContent = `${today.length} tugas hari ini`;
-      el('svLate').textContent = `${overdue.length} terlambat`;
-      el('svLate').dataset.overdue = String(overdue.length > 0);
-
-      focusId = focus ? focus.task.id : null;
-
-      if (!focus) {
-        el('svFocusState').textContent = 'Tidak ada tugas aktif';
-        el('svFocusIcon').textContent = '✦';
-        el('svFocusTitle').textContent = pending.length
-          ? 'Belum ada tenggat yang bisa ditampilkan'
-          : 'Agenda lagi kosong';
-        el('svFocusCourse').textContent = tasks.length
-          ? 'Kamu bisa menambahkan tugas saat ada agenda baru.'
-          : 'Tambahkan tugas pertamamu untuk mulai.';
-        el('svFocusDeadline').textContent = 'Siap untuk tugas baru';
-        el('svFocusAction').textContent = 'Tambah tugas +';
-        return;
-      }
-
-      const { task, due } = focus;
-      const course = courseById(task.course);
-      el('svFocusState').textContent = due < now
-        ? 'Perlu perhatian'
-        : due.toDateString() === day ? 'Hari ini' : 'Tenggat berikutnya';
-
-      el('svFocusIcon').textContent = course ? course.icon : '📘';
-      el('svFocusTitle').textContent = task.name;
-      el('svFocusCourse').textContent = `${task.course} · ${fmtDate(task)}`;
-      el('svFocusDeadline').textContent = countdown(task);
-      el('svFocusAction').textContent = 'Lihat tugas →';
-    }
-
-    el('svFocusAction').addEventListener('click', () => {
-      if (focusId === null) {
-        openTaskForm();
-        return;
-      }
-
-      // Pertahankan filter jika kartunya sudah terlihat.
-      if (!el('cd-' + focusId)) setFilter('all');
-
-      const card = el('cd-' + focusId)?.closest('.task');
-      if (!card) return;
-
-      list.querySelectorAll('.sv-highlight').forEach(item => {
-        item.classList.remove('sv-highlight');
-      });
-      clearTimeout(highlightTimer);
-      card.classList.add('sv-highlight');
-
-      card.tabIndex = -1;
-      card.focus({ preventScroll: true });
-      card.scrollIntoView({
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'auto' : 'smooth',
-        block: 'center'
-      });
-
-      highlightTimer = setTimeout(() => {
-        card.classList.remove('sv-highlight');
-      }, 1800);
-    });
-
-    // Ikuti perubahan daftar tanpa mengganti renderTasks atau animasi kartu.
-    new MutationObserver(refreshHome).observe(list, { childList: true });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refreshHome();
-    });
-    const greeting = el('greeting');
-    if (greeting) {
-      new MutationObserver(refreshHome).observe(greeting, { childList: true });
-    }
-    setInterval(refreshHome, 15000);
-
-    refreshHome();
-    home.hidden = false;
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initStudivaHome, { once: true });
-  } else {
-    initStudivaHome();
-  }
-})();
-</script>
-<!-- AKHIR STUDIVA: BERANDA + FOKUS HARI INI -->
 <script>
 const EMOJIS=['📘','📗','📕','📙','💼','📊','💰','🧮','⚖️','🌐','💻','🔬','🎨','🗣️','🏛️','📈','🤝','🧠'];
 const DEFAULT_COURSES=[
@@ -626,7 +292,7 @@ function toggleComplete(id){
       'Tugas selesai. Kopi dan niat mendadakmu berjasa sekali hari ini.',
       'Hebat! Bukti bahwa “nanti dulu” ternyata bisa berubah jadi “sudah”.',
       'Satu langkah lebih dekat ke lulus. Jangan lupa istirahat juga!',
-      'Selesai juga! Jangan lupa buat self reward yaa!!!.',
+      'Selesai juga! Dosen mungkin belum tahu, tapi kamu patut bangga.',
       'Tugas berhasil dikalahkan. Giliran kamu menikmati istirahat.',
       'Siapa sangka kamu dan tugas ini akhirnya bisa berpisah? Mantap!'
     ];
@@ -670,7 +336,50 @@ function countdown(t){
   return diff<0?'⏰ Terlambat '+s:'⏳ '+s+' lagi';
 }
 
-function renderTasks(){
+function renderTasks() {
+  const list = document.getElementById('tasksList');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduceMotion || typeof Element.prototype.animate !== 'function') {
+    renderTasksNow();
+    return;
+  }
+
+  // Gunakan ID hitung mundur untuk mengenali kartu yang sama setelah render.
+  const oldPositions = new Map();
+  for (const card of list.children) {
+    const key = card.querySelector('.countdown')?.id;
+    if (key) oldPositions.set(key, card.getBoundingClientRect().top);
+  }
+
+  renderTasksNow();
+
+  const cards = Array.from(list.children);
+  const newPositions = cards.map(card => card.getBoundingClientRect().top);
+  let entering = 0;
+
+  cards.forEach((card, index) => {
+    const key = card.querySelector('.countdown')?.id;
+
+    if (oldPositions.has(key)) {
+      const distance = oldPositions.get(key) - newPositions[index];
+      if (Math.abs(distance) > 1) {
+        card.animate(
+          [{ transform: `translateY(${distance}px)` }, { transform: 'translateY(0)' }],
+          { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' }
+        );
+      }
+      return;
+    }
+
+    card.animate(
+      [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 260, delay: Math.min(entering++ * 45, 180), easing: 'ease-out', fill: 'backwards' }
+    );
+  });
+}
+
+function renderTasksNow(){
   const sorted=[...tasks].sort((a,b)=>dueOf(a)-dueOf(b));
   const list=sorted.filter(t=>currentFilter==='completed'?t.completed:currentFilter==='pending'?!t.completed:true);
   const done=tasks.filter(t=>t.completed).length;
@@ -745,5 +454,186 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&document.getElementById('nameModal').classList.contains('show')&&document.activeElement.id==='nameInput')saveUserName();
 });
 </script>
+
+<!-- STUDIVA: BERANDA + FOKUS HARI INI -->
+<style>
+  .sv-home{margin:6px 0 18px;color:#fff}
+  .sv-intro{padding:16px 4px 18px}
+  .sv-kicker{margin:0 0 9px;color:#bfdbfe;font-size:11px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+  .sv-intro h2{margin:0;font-size:clamp(26px,6vw,38px);line-height:1.12;letter-spacing:-.045em;overflow-wrap:anywhere}
+  .sv-summary{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+  .sv-chip{padding:6px 10px;border:1px solid #ffffff30;border-radius:999px;background:#0b1f4d75;color:#eff6ff;font-size:12px}
+  .sv-chip[data-overdue="true"]{background:#482631;border-color:#fca5a570;color:#fecaca}
+  .sv-focus{position:relative;isolation:isolate;overflow:hidden;padding:clamp(17px,5vw,25px);border:1px solid #93c5fd55;border-radius:24px;background:radial-gradient(ellipse at 97% 0%,#2563eb75,transparent 55%),linear-gradient(145deg,#122d5c,#071529 75%);box-shadow:0 18px 38px #040f2959,inset 0 1px 0 #ffffff22}
+  body.dark .sv-focus{background:radial-gradient(ellipse at 97% 0%,#2563eb55,transparent 55%),linear-gradient(145deg,#0e2345,#050d1c 75%)}
+  .sv-focus::before{content:"";position:absolute;z-index:-1;top:-85px;right:-65px;width:215px;height:215px;border:1px solid #93c5fd33;border-radius:50%;box-shadow:0 0 0 24px #93c5fd16,0 0 0 48px #93c5fd0d;pointer-events:none}
+  .sv-focus-top,.sv-focus-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .sv-focus-top .sv-kicker{margin:0}
+  .sv-focus-state{padding:5px 9px;border-radius:999px;background:#dbeafe;color:#123366;font-size:11px;font-weight:800}
+  .sv-focus-main{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;margin:19px 0}
+  .sv-focus-icon{display:grid;place-items:center;width:48px;height:48px;border:1px solid #93c5fd55;border-radius:15px;background:#93c5fd25;font-size:24px}
+  .sv-focus h3{margin:0 0 4px;font-size:clamp(19px,5vw,27px);line-height:1.18;letter-spacing:-.025em;overflow-wrap:anywhere}
+  .sv-focus-course{color:#c7daf5;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+  .sv-focus-bottom{padding-top:13px;border-top:1px solid #dbeafe30}
+  .sv-focus-deadline{color:#eff6ff;font-weight:750;font-size:14px;font-variant-numeric:tabular-nums}
+  .sv-focus-buttons{display:flex;flex-wrap:wrap;gap:8px}
+  .sv-focus-action{min-height:44px;padding:0 13px;border:0;border-radius:11px;background:#dbeafe;color:#0b2450;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:background .2s ease,transform .2s ease}
+  .sv-focus-action:hover{background:#fff}
+  .sv-focus-action:active{transform:scale(.97)}
+  .sv-focus-action:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}
+  .sv-focus-done{background:#bbf7d0;color:#14532d}
+  .sv-focus-done:hover{background:#dcfce7}
+  #tasksList .task.sv-highlight{outline:3px solid #93c5fd;outline-offset:3px;scroll-margin-top:20px}
+  @media (prefers-reduced-motion: reduce){.sv-focus-action{transition:none}}
+</style>
+
+<section class="sv-home" id="svHome" aria-labelledby="svGreeting" hidden>
+  <div class="sv-intro">
+    <p class="sv-kicker">Studiva / Beranda</p>
+    <h2 id="svGreeting">Halo!</h2>
+    <div class="sv-summary">
+      <span class="sv-chip" id="svToday">0 tugas hari ini</span>
+      <span class="sv-chip" id="svLate">0 terlambat</span>
+    </div>
+  </div>
+
+  <article class="sv-focus" aria-labelledby="svFocusTitle">
+    <div class="sv-focus-top">
+      <p class="sv-kicker">Fokus Hari Ini</p>
+      <span class="sv-focus-state" id="svFocusState"></span>
+    </div>
+    <div class="sv-focus-main">
+      <span class="sv-focus-icon" id="svFocusIcon" aria-hidden="true">✦</span>
+      <div>
+        <h3 id="svFocusTitle"></h3>
+        <p class="sv-focus-course" id="svFocusCourse"></p>
+      </div>
+    </div>
+    <div class="sv-focus-bottom">
+      <p class="sv-focus-deadline" id="svFocusDeadline"></p>
+      <div class="sv-focus-buttons">
+        <button type="button" class="sv-focus-action" id="svFocusAction">Lihat tugas →</button>
+        <button type="button" class="sv-focus-action sv-focus-done" id="svFocusDone" hidden>✓ Selesai</button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+
+  function initStudivaHome() {
+    const home = el('svHome');
+    const list = el('tasksList');
+    const progress = document.querySelector('.wrap .progress');
+    if (!home || !list || !progress) return;
+
+    // Posisikan beranda di atas progres.
+    progress.before(home);
+
+    let focusId = null;
+    let highlightTimer;
+
+    function refreshHome() {
+      const now = new Date();
+      const day = now.toDateString();
+
+      const pending = tasks
+        .filter(task => !task.completed)
+        .map(task => ({ task, due: dueOf(task) }))
+        .filter(item => Number.isFinite(item.due.getTime()))
+        .sort((a, b) => a.due - b.due);
+
+      const overdue = pending.filter(item => item.due < now);
+      const upcoming = pending.filter(item => item.due >= now);
+      const today = upcoming.filter(item => item.due.toDateString() === day);
+
+      // Prioritas: tenggat hari ini > tenggat berikutnya > tugas terlambat.
+      const focus = today[0] || upcoming[0] || overdue[0];
+
+      const hour = now.getHours();
+      const period = hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
+      el('svGreeting').textContent = `Selamat ${period}${userName ? ', ' + userName : ''}.`;
+
+      el('svToday').textContent = `${today.length} tugas hari ini`;
+      el('svLate').textContent = `${overdue.length} terlambat`;
+      el('svLate').dataset.overdue = String(overdue.length > 0);
+
+      focusId = focus ? focus.task.id : null;
+      el('svFocusDone').hidden = focusId === null;
+
+      if (!focus) {
+        el('svFocusState').textContent = 'Tidak ada tugas aktif';
+        el('svFocusIcon').textContent = '✦';
+        el('svFocusTitle').textContent = pending.length
+          ? 'Belum ada tenggat yang bisa ditampilkan'
+          : 'Agenda lagi kosong';
+        el('svFocusCourse').textContent = tasks.length
+          ? 'Kamu bisa menambahkan tugas saat ada agenda baru.'
+          : 'Tambahkan tugas pertamamu untuk mulai.';
+        el('svFocusDeadline').textContent = 'Siap untuk tugas baru';
+        el('svFocusAction').textContent = 'Tambah tugas +';
+        return;
+      }
+
+      const { task, due } = focus;
+      const course = courseById(task.course);
+      el('svFocusState').textContent = due < now
+        ? 'Perlu perhatian'
+        : due.toDateString() === day ? 'Hari ini' : 'Tenggat berikutnya';
+
+      el('svFocusIcon').textContent = course ? course.icon : '📘';
+      el('svFocusTitle').textContent = task.name;
+      el('svFocusCourse').textContent = `${task.course} · ${fmtDate(task)}`;
+      el('svFocusDeadline').textContent = countdown(task);
+      el('svFocusAction').textContent = 'Lihat tugas →';
+    }
+
+    el('svFocusDone').addEventListener('click', () => {
+      const task = tasks.find(item => item.id === focusId);
+      if (!task || task.completed) return;
+      toggleComplete(task.id);
+      refreshHome();
+    });
+
+    el('svFocusAction').addEventListener('click', () => {
+      if (focusId === null) { openTaskForm(); return; }
+
+      if (!el('cd-' + focusId)) setFilter('all');
+      const card = el('cd-' + focusId)?.closest('.task');
+      if (!card) return;
+
+      list.querySelectorAll('.sv-highlight').forEach(item => item.classList.remove('sv-highlight'));
+      clearTimeout(highlightTimer);
+      card.classList.add('sv-highlight');
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'center'
+      });
+      highlightTimer = setTimeout(() => card.classList.remove('sv-highlight'), 1800);
+    });
+
+    // Ikuti perubahan daftar tanpa mengganti renderTasks.
+    new MutationObserver(refreshHome).observe(list, { childList: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshHome(); });
+    const greeting = el('greeting');
+    if (greeting) new MutationObserver(refreshHome).observe(greeting, { childList: true });
+    setInterval(refreshHome, 15000);
+
+    refreshHome();
+    home.hidden = false;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStudivaHome, { once: true });
+  } else {
+    initStudivaHome();
+  }
+})();
+</script>
+<!-- AKHIR STUDIVA: BERANDA + FOKUS HARI INI -->
 </body>
-  </html>
+</html>
