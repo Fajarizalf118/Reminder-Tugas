@@ -629,4 +629,63 @@ document.addEventListener('keydown',function(e){
 });
 </script>
 </body>
+  <!-- TERA: FOOTER DAN TENTANG -->
+<style>
+  .tera-footer {
+    max-width: 572px;
+    margin: 20px auto 0;
+    padding: 16px 12px 0;
+    border-top: 1px solid #ffffff40;
+    color: #e0ecff;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .tera-footer strong { color: #fff; }
+
+  .tera-about-link {
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .tera-about-copy p + p { margin-top: 8px; }
+</style>
+
+<footer class="tera-footer">
+  <p><strong>© 2026 Fajar Rizki Alfian</strong></p>
+  <p>
+    TERA — Agenda Kuliah ·
+    <button type="button" class="tera-about-link"
+            onclick="openModal('teraAboutModal')">
+      Tentang TERA
+    </button>
+  </p>
+</footer>
+
+<div class="modal" id="teraAboutModal" role="dialog"
+     aria-modal="true" aria-labelledby="teraAboutTitle">
+  <div class="sheet">
+    <h2 id="teraAboutTitle">Tentang TERA</h2>
+    <div class="tera-about-copy">
+      <p><strong>TERA</strong> — Tenggat, Rencana, dan Agenda.</p>
+      <p><em>Tahu mana dulu, selesai satu per satu.</em></p>
+      <p>Dikembangkan oleh <strong>Fajar Rizki Alfian</strong>.</p>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn primary"
+              onclick="closeModal('teraAboutModal')">
+        Tutup
+      </button>
+    </div>
+  </div>
+</div>
+<!-- AKHIR TERA: FOOTER DAN TENTANG -->
 </html>
