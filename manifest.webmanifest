@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "TERA — Agenda Kuliah",
+  "short_name": "TERA",
+  "description": "Tenggat, Rencana, dan Agenda. Tahu mana dulu, selesai satu per satu.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1f4d",
+  "theme_color": "#0b1f4d",
+  "icons": [
+    {
+      "src": "./tera-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
