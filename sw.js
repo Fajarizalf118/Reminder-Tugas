@@ -1,4 +1,4 @@
-const CACHE='tera-v3';
+const CACHE='tera-v4';
 const FILES=[
   './',
   './index.html',
