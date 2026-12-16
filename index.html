@@ -142,154 +142,17 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
 .actions .linkbtn{flex:1;min-width:70px;padding:10px;border-radius:10px;font-size:13px;text-align:center;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;text-decoration:none;transition:.2s}
 .actions .linkbtn:active{transform:scale(.95)}
 .purl{margin-top:6px;padding:8px 10px;font-size:14px}
-.tera-desktop,.tera-sidebar,.desktop-top-search,.tera-dashboard{display:none}
-
-@media (min-width:900px){
-  body{padding:0 0 24px 166px!important;background:#08152f!important;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
-  body.dark{background:#050b1c!important}
-  .tera-sidebar{position:fixed;z-index:30;inset:0 auto 0 0;width:166px;display:flex;flex-direction:column;align-items:stretch;padding:26px 14px 18px;background:linear-gradient(180deg,#09183b,#071229);border-right:1px solid #93c5fd18}
-  .tera-side-logo{display:flex;align-items:center;gap:11px;height:54px;color:#fff;margin:0 6px 22px}
-  .tera-side-logo img{width:46px;height:46px;object-fit:contain}
-  .tera-side-logo strong{font-size:22px;letter-spacing:.16em}
-  .tera-nav{display:flex;flex-direction:column;gap:7px}
-  .tera-nav button{height:48px;border:0;border-radius:10px;background:transparent;color:#b9c9e8;display:flex;align-items:center;gap:12px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
-  .tera-nav button span:first-child{width:22px;text-align:center;font-size:18px}
-  .tera-nav button.active{background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff;box-shadow:0 10px 20px #2563eb35}
-  .tera-side-bottom{margin-top:auto}
-  .tera-side-bottom button{width:100%;height:46px;border:0;border-radius:10px;background:transparent;color:#cbd5e1;font:inherit;cursor:pointer;text-align:left;padding:0 12px}
-  header{position:fixed;z-index:25;top:0;left:166px;right:0;height:72px;max-width:none;margin:0;padding:14px 34px;display:flex;background:#0b1f4d;border-bottom:1px solid #93c5fd15;box-shadow:0 8px 22px #02081755}
-  header .logo,header .htext{display:none}
-  .desktop-top-search{display:block;flex:1;max-width:430px;margin:0 auto;position:relative}
-  .desktop-top-search input{height:44px;padding:0 42px;border:1px solid #93c5fd1e;border-radius:11px;background:#091a3b;color:#dbeafe;font-size:13px}
-  .desktop-top-search::before{content:"⌕";position:absolute;z-index:2;left:14px;top:10px;color:#b9c9e8;font-size:18px}
-  header .hbtn{margin-left:10px}
-  .wrap{max-width:1180px;margin:72px auto 0;padding:22px 34px 36px}
-  .tera-brand,.wrap>.progress,.cats,.filters,.tools,.sv-home,.fab,#tasksList,.empty{display:none!important}
-  .tera-dashboard{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(330px,.62fr);gap:22px}
-  .tera-main-col,.tera-side-col{min-width:0}
-  .tera-welcome{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}
-  .tera-welcome h1{color:#fff;font-size:25px;line-height:1.2}
-  .tera-welcome p{color:#aebdd8;margin-top:5px;font-size:13px}
-  .tera-metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-  .tera-metric{height:96px;border:1px solid #93c5fd18;border-radius:15px;background:linear-gradient(135deg,#162d57,#102449);display:flex;align-items:center;justify-content:space-between;padding:18px 22px;color:#fff}
-  .tera-metric-main{display:flex;align-items:center;gap:15px}
-  .tera-metric-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#60a5fa;color:#082047;font-size:24px}
-  .tera-metric small{display:block;color:#aebdd8;font-size:12px;margin-bottom:3px}
-  .tera-metric strong{font-size:27px}
-  .tera-trend{color:#67e8c1;font-size:12px;font-weight:800}
-  .tera-chart-card{height:280px;border:1px solid #93c5fd18;border-radius:15px;background:linear-gradient(145deg,#172d55,#10203e);padding:18px 20px;color:#fff}
-  .tera-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  .tera-card-head strong{font-size:14px}
-  .tera-tabs{display:flex;gap:5px;padding:4px;border-radius:8px;background:#09172f}
-  .tera-tabs button{height:29px;border:0;border-radius:7px;padding:0 10px;background:transparent;color:#91a6c9;font:inherit;font-size:11px}
-  .tera-tabs button.active{background:#2563eb;color:#fff}
-  .tera-chart-wrap{height:205px;display:grid;grid-template-columns:34px 1fr}
-  .tera-y{height:185px;display:flex;flex-direction:column;justify-content:space-between;color:#91a6c9;font-size:10px}
-  .tera-chart{height:185px;display:flex;align-items:flex-end;justify-content:space-around;border-bottom:1px solid #93c5fd22}
-  .tera-bar-item{height:100%;flex:1;display:flex;align-items:flex-end;justify-content:flex-end;flex-direction:column;position:relative}
-  .tera-bar{width:28px;max-height:168px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#60a5fa,#2563eb);box-shadow:0 0 16px #2563eb25}
-  .tera-bar-item span{position:absolute;bottom:-21px;width:100%;text-align:center;color:#91a6c9;font-size:10px}
-  .tera-bar-value{position:absolute;top:-24px;width:100%;text-align:center;color:#93c5fd;font-size:10px}
-  .tera-upcoming{margin-top:14px;border:1px solid #93c5fd18;border-radius:15px;background:linear-gradient(145deg,#172d55,#10203e);padding:15px 18px;color:#fff;min-height:170px}
-  .tera-upcoming h3{font-size:13px;margin-bottom:10px}
-  .tera-upcoming-head{display:flex;justify-content:space-between}
-  .tera-upcoming-head button{border:0;background:transparent;color:#60a5fa;font:inherit;font-size:11px;cursor:pointer}
-  .tera-task-mini{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #93c5fd12}
-  .tera-task-mini:first-of-type{border-top:0}
-  .tera-task-date{width:38px;height:38px;border-radius:8px;background:#0c1e3e;border:1px solid #93c5fd25;text-align:center;line-height:1;padding:5px}
-  .tera-task-date strong{display:block;font-size:16px}
-  .tera-task-date small{font-size:9px}
-  .tera-task-copy strong{display:block;font-size:12px}
-  .tera-task-copy small{color:#aebdd8;font-size:10px}
-  .tera-task-mini .tera-remain{color:#fbbf24;font-size:10px}
-  .tera-actions-card{border:1px solid #93c5fd18;border-radius:15px;background:linear-gradient(145deg,#172d55,#10203e);padding:16px;height:96px}
-  .tera-actions-card h3{color:#fff;font-size:13px;margin-bottom:10px}
-  .tera-action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .tera-action-grid button{height:72px;border:1px solid #93c5fd18;border-radius:12px;background:#0f2449;color:#dbeafe;font:inherit;font-size:11px;cursor:pointer}
-  .tera-action-grid button span{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 6px;border-radius:9px;background:#2563eb;color:#fff;font-size:16px}
-  .tera-side-dock{margin-top:14px;height:360px;border:1px solid #93c5fd18;border-radius:15px;background:linear-gradient(145deg,#172d55,#10203e)}
-  .tera-side-dock-add{height:190px;border-bottom:1px solid #93c5fd18;display:flex;align-items:center;justify-content:center}
-  .tera-side-dock-add button{width:58px;height:58px;border:1px solid #93c5fd55;border-radius:50%;background:#2563eb;color:#fff;font-size:31px;box-shadow:0 12px 30px #2563eb55;cursor:pointer}
-  .tera-productivity{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
-  .tera-ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#22d3ee 0 78%,#1e355a 78% 100%);position:relative}
-  .tera-ring::before{content:"";position:absolute;width:72px;height:72px;border-radius:50%;background:#10203e}
-  .tera-ring strong{position:relative;font-size:20px}
-  .tera-productivity small{margin-top:8px;color:#67e8c1}
-
-  .modal.show{align-items:stretch;justify-content:flex-end;background:#02081766}
-  #taskModal .sheet{width:420px;height:100%;max-height:none;margin:0;border-radius:20px 0 0 20px;padding:22px 26px;animation:slideDesktop .28s ease}
-  @keyframes slideDesktop{from{transform:translateX(100%)}to{transform:none}}
-  #taskModal .sheet>h2{font-size:20px}
-  #taskModal .sheet>h2::before{content:"＋  "}
-  #taskModal .typepick{margin-bottom:8px}
-  #taskModal .typepick button{height:54px;border:0;background:#0f2449;color:#b9c9e8}
-  #taskModal .typepick button.sel{border:1px solid #60a5fa;background:#1d4ed8;color:#fff}
-  #taskModal input,#taskModal select,#taskModal textarea{border:1px solid #93c5fd22;background:#0f2449;color:#e2e8f0}
-  #taskModal label{color:#aebdd8}
-  #taskModal .btnrow .btn.primary{background:#2563eb}
-}
 </style>
 </head>
 <body>
-<aside class="tera-sidebar" aria-label="Navigasi utama">
-  <div class="tera-side-logo"><img src="icon-192.png" alt=""><strong>TERA</strong></div>
-  <nav class="tera-nav">
-    <button class="active" type="button" onclick="setDesktopView('beranda')"><span>⌂</span><span>Beranda</span></button>
-    <button type="button" onclick="setDesktopView('kalender')"><span>▦</span><span>Kalender</span></button>
-    <button type="button" onclick="setDesktopView('mata')"><span>◆</span><span>Mata Kuliah</span></button>
-    <button type="button" onclick="setDesktopView('analitik')"><span>▥</span><span>Analitik</span></button>
-    <button type="button" onclick="openCourses()"><span>⚙</span><span>Pengaturan</span></button>
-  </nav>
-  <div class="tera-side-bottom"><button type="button" onclick="openName()">↪ Keluar</button></div>
-</aside>
 <header>
   <img class="logo" src="icon-192.png" alt="Logo TERA">
   <div class="htext"><h1>TERA</h1><p id="greeting">Halo!</p></div>
-  <div class="desktop-top-search"><input id="desktopSearch" type="search" placeholder="Cari tugas, mata kuliah..." aria-label="Cari tugas"></div>
   <button class="hbtn" onclick="openName()" title="Ubah nama">👤</button>
   <button class="hbtn" id="themeBtn" onclick="toggleTheme()" title="Mode gelap">🌙</button>
 </header>
 
 <div class="wrap">
-  <div class="tera-dashboard" id="teraDashboard">
-    <div class="tera-main-col">
-      <div class="tera-welcome">
-        <div><h1 id="desktopGreeting">Selamat datang kembali!</h1><p>Terus melangkah, capai tujuan akademikmu.</p></div>
-      </div>
-      <div class="tera-metrics">
-        <div class="tera-metric">
-          <div class="tera-metric-main"><span class="tera-metric-icon">✓</span><div><small>Tugas Selesai</small><strong id="desktopDone">24</strong></div></div>
-          <span class="tera-trend" id="desktopDoneTrend">dari 30 tugas</span>
-        </div>
-        <div class="tera-metric">
-          <div class="tera-metric-main"><span class="tera-metric-icon" style="background:#60a5fa">▥</span><div><small>Tingkat Produktivitas</small><strong id="desktopProductivity">78%</strong></div></div>
-          <span class="tera-trend">↑ +12%</span>
-        </div>
-      </div>
-      <section class="tera-chart-card">
-        <div class="tera-card-head"><strong>Ringkasan Aktivitas</strong><div class="tera-tabs" id="desktopChartTabs"><button class="active" type="button" data-range="week">Minggu</button><button type="button" data-range="month">Bulan</button><button type="button" data-range="semester">Semester</button></div></div>
-        <div class="tera-chart-wrap"><div class="tera-y"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div><div class="tera-chart" id="desktopChart"></div></div>
-      </section>
-      <section class="tera-upcoming">
-        <div class="tera-upcoming-head"><h3>Tenggat Terdekat</h3><button type="button" onclick="setFilter('all');document.getElementById('tasksList').scrollIntoView()">Lihat semua →</button></div>
-        <div id="desktopUpcoming"></div>
-      </section>
-    </div>
-    <div class="tera-side-col">
-      <section class="tera-actions-card">
-        <h3>Quick Actions</h3>
-        <div class="tera-action-grid">
-          <button type="button" onclick="openTaskForm()"><span>✓</span>Tambah Tugas</button>
-          <button type="button" onclick="openTaskForm();pickType('ujian')"><span>▦</span>Tambah Ujian</button>
-          <button type="button" onclick="openTaskForm();pickType('kegiatan')"><span>⚡</span>Tambah Aktivitas</button>
-        </div>
-      </section>
-      <section class="tera-side-dock">
-        <div class="tera-side-dock-add"><button type="button" onclick="openTaskForm()" aria-label="Tambah aktivitas">＋</button></div>
-        <div class="tera-productivity"><div class="tera-ring"><strong id="desktopRing">78%</strong></div><small id="desktopTrend">↑ +12% dari minggu lalu</small></div>
-      </section>
-    </div>
-  </div>
   <div class="tera-brand">
     <h1 class="tera-logo">TERA</h1>
     <p class="tera-sub">Agenda Kuliah</p>
@@ -366,7 +229,7 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
 </div></div>
 
 <div class="modal" id="taskModal"><div class="sheet">
-  <h2 id="formTitle">Tambah Tugas <button type="button" onclick="closeModal('taskModal')" aria-label="Tutup" style="float:right;border:0;background:transparent;color:#94a3b8;font-size:24px;cursor:pointer">×</button></h2>
+  <h2 id="formTitle">Tambah Tugas</h2>
   <label>Jenis</label>
   <div class="typepick" id="typePick">
     <button type="button" data-type="tugas" onclick="pickType('tugas')">📘 Tugas</button>
@@ -550,7 +413,6 @@ function updateGreeting(){
   const h=new Date().getHours();
   const w=h<11?'pagi':h<15?'siang':h<18?'sore':'malam';
   document.getElementById('greeting').textContent='Selamat '+w+(userName?', '+userName:'')+'!';
-  if(typeof refreshDesktopDashboard==='function')refreshDesktopDashboard();
 }
 function openName(){document.getElementById('nameInput').value=userName;openModal('nameModal');}
 function saveUserName(){
@@ -696,50 +558,6 @@ function setFilter(f){
   renderTasks();
 }
 
-function refreshDesktopDashboard(){
-  const done=tasks.filter(t=>t.completed).length;
-  const open=tasks.filter(t=>!t.completed).length;
-  const total=done+open;
-  const productivity=total?Math.round(done/total*100):78;
-  document.getElementById('desktopDone').textContent=total?done:24;
-  document.getElementById('desktopDoneTrend').textContent=total?'dari '+total+' tugas':'dari 30 tugas';
-  document.getElementById('desktopProductivity').textContent=(total?productivity:78)+'%';
-  document.getElementById('desktopRing').textContent=(total?productivity:78)+'%';
-  const h=new Date().getHours();
-  const w=h<11?'pagi':h<15?'siang':h<18?'sore':'malam';
-  document.getElementById('desktopGreeting').textContent=userName
-    ? 'Selamat '+w+', '+userName+'!'
-    : 'Selamat datang kembali!';
-
-  const chart=document.getElementById('desktopChart');
-  const labels=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
-  const values=total?[30,55,65,35,52,88,78]:[30,55,65,35,52,88,78];
-  chart.innerHTML=labels.map((label,i)=>'<div class="tera-bar-item"><span class="tera-bar-value">'+values[i]+'%</span><div class="tera-bar" style="height:'+values[i]+'%"></div><span>'+label+'</span></div>').join('');
-
-  const upcoming=document.getElementById('desktopUpcoming');
-  const sorted=[...tasks].filter(t=>!t.completed).sort((a,b)=>dueOf(a)-dueOf(b)).slice(0,3);
-  if(!sorted.length){
-    upcoming.innerHTML=
-      '<div class="tera-task-mini"><div class="tera-task-date"><strong>17</strong><small>DES</small></div><div class="tera-task-copy"><strong>International Tax</strong><small>Sab, 19 Des 2026 · 07:00</small></div><span class="tera-remain">1 hari lagi</span></div>'+
-      '<div class="tera-task-mini"><div class="tera-task-date"><strong>19</strong><small>DES</small></div><div class="tera-task-copy"><strong>Metopen</strong><small>Sen, 21 Des 2026 · 13:00</small></div><span class="tera-remain">3 hari lagi</span></div>'+
-      '<div class="tera-task-mini"><div class="tera-task-date"><strong>22</strong><small>DES</small></div><div class="tera-task-copy"><strong>Administrasi Bisnis</strong><small>Rab, 23 Des 2026 · 10:00</small></div><span class="tera-remain">5 hari lagi</span></div>';
-  }else{
-    upcoming.innerHTML=sorted.map(t=>{
-      const d=dueOf(t);
-      const remain= countdown(t).replace(/^/,'');
-      return '<div class="tera-task-mini"><div class="tera-task-date"><strong>'+d.getDate()+'</strong><small>'+d.toLocaleDateString('id-ID',{month:'short'}).toUpperCase()+'</small></div><div class="tera-task-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(fmtDate(t))+'</small></div><span class="tera-remain">'+esc(remain)+'</span></div>';
-    }).join('');
-  }
-}
-
-function setDesktopView(view){
-  document.querySelectorAll('.tera-nav button').forEach(b=>b.classList.remove('active'));
-  const index={beranda:0,kalender:1,mata:2,analitik:3}[view];
-  if(index!==undefined)document.querySelectorAll('.tera-nav button')[index].classList.add('active');
-  if(view==='mata')openCourses();
-  if(view==='kalender'||view==='analitik')toast(view==='kalender'?'Tampilan kalender segera hadir':'Ringkasan aktivitas tersedia di beranda');
-}
-
 function dueOf(t){return new Date(t.dueDate+'T'+t.dueTime);}
 function statusOf(t){
   if(t.completed)return 'completed';
@@ -833,7 +651,6 @@ function renderTasksNow(){
       '</div>';
     box.appendChild(el);
   });
-  if(typeof refreshDesktopDashboard==='function')refreshDesktopDashboard();
 }
 
 function tickCountdowns(){
@@ -986,24 +803,7 @@ document.addEventListener('DOMContentLoaded',function(){
   load();
   if(localStorage.getItem('dark')==='1'){document.body.classList.add('dark');document.getElementById('themeBtn').textContent='☀️';}
   updateGreeting();renderTasks();
-  if(!userName&&window.matchMedia('(max-width:899px)').matches)openModal('nameModal');
-  const desktopSearch=document.getElementById('desktopSearch');
-  if(desktopSearch){
-    desktopSearch.addEventListener('input',()=>{
-      const q=desktopSearch.value.trim().toLowerCase();
-      if(!q){renderTasks();return;}
-      const matches=tasks.filter(t=>(t.name+' '+(t.course||'')+' '+(t.notes||'')).toLowerCase().includes(q));
-      if(matches.length)toast(matches.length+' tugas ditemukan');
-      else toast('Tidak ada tugas ditemukan');
-    });
-  }
-  document.querySelectorAll('#desktopChartTabs button').forEach(button=>{
-    button.addEventListener('click',()=>{
-      document.querySelectorAll('#desktopChartTabs button').forEach(b=>b.classList.remove('active'));
-      button.classList.add('active');
-      if(typeof refreshDesktopDashboard==='function')refreshDesktopDashboard();
-    });
-  });
+  if(!userName)openModal('nameModal');
   setInterval(function(){updateGreeting();tickCountdowns();},60000);
 });
 document.addEventListener('keydown',function(e){
