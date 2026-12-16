@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1f4d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="TERA">
 <title>TERA — Agenda Kuliah</title>
 <style>
 :root{--bg1:#0b1f4d;--bg2:#3b82f6;--card:rgba(255,255,255,.94);--text:#0f1b3d;--muted:#64748b;--primary:#2563eb;--primary2:#60a5fa;--border:#e2e8f0;--soft:#eef4ff;--danger:#dc2626;--ok:#16a34a;--warn:#f59e0b;--shadow:0 8px 24px rgba(11,31,77,.18)}
@@ -114,6 +119,27 @@ body.dark .sv-focus{background:radial-gradient(ellipse at 97% 0%,#2563eb55,trans
 .tera-long li{padding:5px 10px;border:1px solid #ffffff2e;border-radius:999px;background:#0b1f4d80;color:#e0ecff;font-size:12.5px}
 .tera-long b{color:#93c5fd;font-weight:900}
 .tera-tag{margin:12px 0 0;color:#c7daf5;font-size:13px;font-style:italic}
+.cats{display:flex;gap:6px;margin-bottom:10px;padding:5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:16px;backdrop-filter:blur(6px)}
+.cat-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:10px 2px;border:none;border-radius:12px;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.cat-btn .cnt{min-width:18px;padding:1px 5px;border-radius:99px;background:rgba(255,255,255,.22);font-size:11px;font-weight:700}
+.cat-btn.active{background:#fff;color:var(--primary);box-shadow:var(--shadow)}
+.cat-btn.active .cnt{background:var(--soft)}
+.typepick{display:flex;gap:6px}
+.typepick button{flex:1;padding:10px 4px;border:2px solid var(--border);border-radius:12px;background:var(--soft);color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.typepick button.sel{border-color:var(--primary);background:#dbeafe;color:#1e3a8a;font-weight:700}
+body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
+.tchip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;margin-bottom:6px;background:var(--soft);color:var(--primary)}
+.tchip.ujian{background:#ede9fe;color:#5b21b6}
+.tchip.kegiatan{background:#ffedd5;color:#9a3412}
+.task.t-ujian{border-left-color:#7c3aed}
+.task.t-kegiatan{border-left-color:#ea580c}
+.task.t-ujian.urgent,.task.t-kegiatan.urgent{border-left-color:var(--warn)}
+.task.t-ujian.completed,.task.t-kegiatan.completed{border-left-color:var(--ok)}
+.task.passed{border-left-color:#94a3b8;opacity:.8}
+.badge.passed{background:#e5e7eb;color:#374151}
+.actions .linkbtn{flex:1;min-width:70px;padding:10px;border-radius:10px;font-size:13px;text-align:center;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;text-decoration:none;transition:.2s}
+.actions .linkbtn:active{transform:scale(.95)}
+.purl{margin-top:6px;padding:8px 10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -144,8 +170,14 @@ body.dark .sv-focus{background:radial-gradient(ellipse at 97% 0%,#2563eb55,trans
   </div>
 
   <div class="card progress">
-    <div class="row"><span>Progres tugas selesai</span><b id="progressText">0/0</b></div>
+    <div class="row"><span id="progressLabel">Progres selesai</span><b id="progressText">0/0</b></div>
     <div class="bar"><div id="progressFill"></div></div>
+  </div>
+  <div class="cats" id="cats">
+    <button class="cat-btn active" data-cat="all" onclick="setCat('all')">Semua <span class="cnt" id="cnt-all">0</span></button>
+    <button class="cat-btn" data-cat="tugas" onclick="setCat('tugas')">Tugas <span class="cnt" id="cnt-tugas">0</span></button>
+    <button class="cat-btn" data-cat="ujian" onclick="setCat('ujian')">Ujian <span class="cnt" id="cnt-ujian">0</span></button>
+    <button class="cat-btn" data-cat="kegiatan" onclick="setCat('kegiatan')">Kegiatan <span class="cnt" id="cnt-kegiatan">0</span></button>
   </div>
   <div class="filters">
     <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Semua</button>
@@ -162,7 +194,7 @@ body.dark .sv-focus{background:radial-gradient(ellipse at 97% 0%,#2563eb55,trans
       <p class="sv-kicker">TERA / Beranda</p>
       <h2 id="svGreeting">Halo!</h2>
       <div class="sv-summary">
-        <span class="sv-chip" id="svToday">0 tugas hari ini</span>
+        <span class="sv-chip" id="svToday">0 agenda hari ini</span>
         <span class="sv-chip" id="svLate">0 terlambat</span>
       </div>
     </div>
@@ -203,20 +235,43 @@ body.dark .sv-focus{background:radial-gradient(ellipse at 97% 0%,#2563eb55,trans
 
 <div class="modal" id="taskModal"><div class="sheet">
   <h2 id="formTitle">Tambah Tugas</h2>
-  <label>Nama tugas</label>
+  <label>Jenis</label>
+  <div class="typepick" id="typePick">
+    <button type="button" data-type="tugas" onclick="pickType('tugas')">📘 Tugas</button>
+    <button type="button" data-type="ujian" onclick="pickType('ujian')">📝 Ujian</button>
+    <button type="button" data-type="kegiatan" onclick="pickType('kegiatan')">🎯 Kegiatan</button>
+  </div>
+  <div id="subWrap" style="display:none"><label id="subLabel">Jenis ujian</label><select id="fSub"></select></div>
+  <label id="lblName">Nama tugas</label>
   <input id="fName" type="text" maxlength="100" placeholder="Contoh: Makalah Bab 2">
-  <label>Mata kuliah</label>
+  <label id="lblCourse">Mata kuliah</label>
   <select id="fCourse"></select>
   <div class="row2">
-    <div><label>Tanggal tenggat</label><input id="fDate" type="date"></div>
+    <div><label id="lblDate">Tanggal tenggat</label><input id="fDate" type="date"></div>
     <div><label>Jam</label><input id="fTime" type="time" value="23:59"></div>
   </div>
+  <label id="lblLink">Tempat pengumpulan (opsional)</label>
+  <select id="fPlat" onchange="onPlatChange()"></select>
+  <p id="platHint" style="display:none;font-size:13px;color:var(--muted);margin-top:6px"></p>
+  <input id="fLink" type="url" maxlength="300" placeholder="Tempel link (opsional)" style="display:none;margin-top:8px">
   <label>Catatan (opsional)</label>
   <textarea id="fNotes" placeholder="Catatan tambahan..."></textarea>
   <div class="btnrow">
     <button class="btn" onclick="closeModal('taskModal')">Batal</button>
     <button class="btn primary" onclick="saveTask()">Simpan</button>
   </div>
+</div></div>
+
+<div class="modal" id="platModal"><div class="sheet">
+  <h2>🔗 Tempat Pengumpulan</h2>
+  <label>Nama tempat baru</label>
+  <input id="pName" type="text" maxlength="40" placeholder="Contoh: Telegram Dosen">
+  <label>Tautan tetap (opsional)</label>
+  <input id="pUrl" type="url" maxlength="300" placeholder="Isi kalau tautannya selalu sama, misalnya e-learning kampus">
+  <div class="btnrow"><button class="btn primary" onclick="addPlat()">+ Tambah Tempat</button></div>
+  <label style="margin-top:18px">Daftar tempat</label>
+  <div id="platList"></div>
+  <div class="btnrow"><button class="btn" onclick="closePlatforms()">Tutup</button></div>
 </div></div>
 
 <div class="modal" id="courseModal"><div class="sheet">
@@ -232,8 +287,8 @@ body.dark .sv-focus{background:radial-gradient(ellipse at 97% 0%,#2563eb55,trans
 </div></div>
 
 <div class="modal" id="confirmModal"><div class="sheet">
-  <h2>🗑️ Hapus tugas ini?</h2>
-  <p style="color:var(--muted)">Tugas yang dihapus tidak bisa dikembalikan.</p>
+  <h2>🗑️ Hapus agenda ini?</h2>
+  <p style="color:var(--muted)">Data yang dihapus tidak bisa dikembalikan.</p>
   <div class="btnrow">
     <button class="btn" onclick="closeModal('confirmModal')">Batal</button>
     <button class="btn danger" onclick="confirmDelete()">Hapus</button>
@@ -250,13 +305,106 @@ const DEFAULT_COURSES=[
   {id:3,name:'Akuntansi',icon:'🧮'},
   {id:4,name:'Metodologi Penelitian',icon:'🔬'}
 ];
+const TYPES={
+  tugas:{label:'Tugas',icon:'📘',name:'Nama tugas',date:'Tanggal tenggat',ph:'Contoh: Makalah Bab 2',time:'23:59',dur:30,needCourse:true,sub:null},
+  ujian:{label:'Ujian',icon:'📝',name:'Nama ujian',date:'Tanggal ujian',ph:'Contoh: UTS Akuntansi',time:'08:00',dur:120,needCourse:true,sub:{label:'Jenis ujian',opts:['UTS','UAS','Kuis','Praktikum','Lainnya']}},
+  kegiatan:{label:'Kegiatan',icon:'🎯',name:'Nama kegiatan',date:'Tanggal kegiatan',ph:'Contoh: Seminar Bisnis Digital',time:'09:00',dur:120,needCourse:false,sub:{label:'Jenis kegiatan',opts:['Seminar','Workshop','Lomba','Organisasi','Lainnya']}}
+};
+let curCat='all',formType='tugas',platforms=[],lastPlat='';
+const DEFAULT_PLATFORMS=[{id:101,name:'E-learning',icon:'🎓',url:''},{id:102,name:'Google Drive',icon:'📁',url:''},{id:103,name:'Google Classroom',icon:'🏫',url:''}];
 let tasks=[],courses=[],userName='',currentFilter='all',editId=null,deleteId=null,selEmoji=EMOJIS[0];
 
+function safeUrl(u){
+  u=(u||'').trim();if(!u)return '';
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;
+  try{const x=new URL(u);return (x.protocol==='http:'||x.protocol==='https:')?x.href:'';}catch(e){return '';}
+}
+function linkLabel(u){
+  try{
+    const h=new URL(u).hostname.replace(/^www\./,'');
+    if(h==='classroom.google.com')return 'Classroom';
+    if(h==='drive.google.com'||h==='docs.google.com')return 'Drive';
+    return h;
+  }catch(e){return 'Tautan';}
+}
+function savePlatforms(){localStorage.setItem('platforms',JSON.stringify(platforms));}
+function platByName(n){return platforms.find(p=>p.name===n);}
+function resolveLink(t){const p=platByName(t.plat);if(p&&p.url)return p.url;return t.link||'';}
+function linkBtnLabel(t){const p=platByName(t.plat);return p?(p.icon||'🔗')+' '+p.name:'🔗 '+linkLabel(resolveLink(t));}
+function fillPlatSelect(sel){
+  const s=document.getElementById('fPlat');
+  s.innerHTML='<option value="">Tanpa tautan</option>'+platforms.map(p=>'<option value="'+esc(p.name)+'">'+esc(p.icon||'🔗')+' '+esc(p.name)+'</option>').join('')+'<option value="__manage">⚙️ Tambah atau atur tempat...</option>';
+  s.value=(sel&&platByName(sel))?sel:'';
+  onPlatChange();
+}
+function onPlatChange(){
+  const s=document.getElementById('fPlat');
+  if(s.value==='__manage'){s.value=lastPlat;openPlatforms();return;}
+  lastPlat=s.value;
+  const p=platByName(s.value),inp=document.getElementById('fLink'),hint=document.getElementById('platHint');
+  if(!p){hint.style.display='none';inp.style.display=inp.value.trim()?'block':'none';return;}
+  if(p.url){inp.style.display='none';hint.style.display='block';hint.textContent='Tautan otomatis: '+linkLabel(p.url);}
+  else{hint.style.display='none';inp.style.display='block';}
+}
+function openPlatforms(){renderPlatList();openModal('platModal');}
+function closePlatforms(){closeModal('platModal');fillPlatSelect(lastPlat);}
+function renderPlatList(){
+  document.getElementById('platList').innerHTML=platforms.map(p=>'<div class="citem"><span class="ic">'+esc(p.icon||'🔗')+'</span><div class="nm"><div>'+esc(p.name)+'</div><input class="purl" type="url" value="'+esc(p.url||'')+'" placeholder="Tautan tetap (opsional)" onchange="setPlatUrl('+p.id+',this.value)"></div><button onclick="deletePlat('+p.id+')">Hapus</button></div>').join('')||'<p style="color:var(--muted);font-size:14px">Belum ada tempat.</p>';
+}
+function setPlatUrl(id,v){
+  const p=platforms.find(x=>x.id===id);if(!p)return;
+  const u=safeUrl(v);
+  if(v.trim()&&!u){toast('Tautan tidak valid. Awali dengan https://');renderPlatList();return;}
+  p.url=u;savePlatforms();renderPlatList();renderTasks();toast('Tautan disimpan');
+}
+function addPlat(){
+  const n=document.getElementById('pName'),u=document.getElementById('pUrl');
+  const name=n.value.trim();
+  if(!name){toast('Isi nama tempat');return;}
+  if(platforms.some(p=>p.name.toLowerCase()===name.toLowerCase())){toast('Tempat sudah ada');return;}
+  const url=safeUrl(u.value);
+  if(u.value.trim()&&!url){toast('Tautan tidak valid. Awali dengan https://');return;}
+  platforms.push({id:Date.now(),name:name,icon:'🔗',url:url});
+  savePlatforms();n.value='';u.value='';renderPlatList();toast('Tempat ditambahkan');
+}
+function deletePlat(id){
+  const p=platforms.find(x=>x.id===id);if(!p)return;
+  if(!confirm('Hapus "'+p.name+'"? Tugas lama tetap menyimpan tautannya.'))return;
+  tasks.forEach(t=>{if(t.plat===p.name&&p.url&&!t.link)t.link=p.url;});
+  platforms=platforms.filter(x=>x.id!==id);
+  saveTasks();savePlatforms();renderPlatList();renderTasks();toast('Tempat dihapus');
+}
+function typeOf(t){return TYPES[t.type]?t.type:'tugas';}
+function setCat(c){
+  curCat=c;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.toggle('active',b.dataset.cat===c));
+  renderTasks();
+}
+function pickType(t){
+  formType=t;
+  const T=TYPES[t];
+  document.querySelectorAll('#typePick button').forEach(b=>b.classList.toggle('sel',b.dataset.type===t));
+  document.getElementById('formTitle').textContent=(editId?'Edit ':'Tambah ')+T.label;
+  document.getElementById('lblName').textContent=T.name;
+  document.getElementById('lblDate').textContent=T.date;
+  document.getElementById('lblCourse').textContent=T.needCourse?'Mata kuliah':'Mata kuliah (opsional)';
+  document.getElementById('fName').placeholder=T.ph;
+  document.getElementById('lblLink').textContent={tugas:'Tempat pengumpulan (opsional)',ujian:'Tempat ujian (opsional)',kegiatan:'Tempat pendaftaran (opsional)'}[t];
+  const wrap=document.getElementById('subWrap'),fs=document.getElementById('fSub');
+  if(T.sub){
+    wrap.style.display='block';
+    document.getElementById('subLabel').textContent=T.sub.label;
+    fs.innerHTML=T.sub.opts.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('');
+  }else{wrap.style.display='none';fs.innerHTML='';}
+  fillCourseSelect(document.getElementById('fCourse').value,!T.needCourse);
+}
 function load(){
   try{tasks=JSON.parse(localStorage.getItem('tasks'))||[];}catch(e){tasks=[];}
   try{courses=JSON.parse(localStorage.getItem('courses'));}catch(e){courses=null;}
   if(!Array.isArray(courses)||courses.length===0){courses=DEFAULT_COURSES.slice();saveCourses();}
   userName=localStorage.getItem('userName')||'';
+  try{platforms=JSON.parse(localStorage.getItem('platforms'));}catch(e){platforms=null;}
+  if(!Array.isArray(platforms)){platforms=DEFAULT_PLATFORMS.slice();savePlatforms();}
 }
 function saveTasks(){localStorage.setItem('tasks',JSON.stringify(tasks));}
 function saveCourses(){localStorage.setItem('courses',JSON.stringify(courses));}
@@ -286,14 +434,17 @@ function toggleTheme(){
 }
 
 function courseById(name){return courses.find(c=>c.name===name);}
-function fillCourseSelect(sel){
+function fillCourseSelect(sel,allowNone){
   const s=document.getElementById('fCourse');
-  s.innerHTML=courses.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.icon)+' '+esc(c.name)+'</option>').join('');
+  let h=courses.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.icon)+' '+esc(c.name)+'</option>').join('');
+  if(allowNone)h='<option value="">Tanpa mata kuliah</option>'+h;
+  s.innerHTML=h;
   if(sel){
     if(!courseById(sel)){s.insertAdjacentHTML('afterbegin','<option value="'+esc(sel)+'">📘 '+esc(sel)+'</option>');}
     s.value=sel;
   }
 }
+
 function renderEmojis(){
   document.getElementById('emojiPicker').innerHTML=EMOJIS.map(e=>'<button type="button" class="'+(e===selEmoji?'sel':'')+'" onclick="pickEmoji(\''+e+'\')">'+e+'</button>').join('');
 }
@@ -322,47 +473,66 @@ function deleteCourse(id){
 
 function openTaskForm(){
   editId=null;
-  document.getElementById('formTitle').textContent='Tambah Tugas';
   document.getElementById('fName').value='';
-  fillCourseSelect();
   document.getElementById('fDate').value='';
-  document.getElementById('fTime').value='23:59';
   document.getElementById('fNotes').value='';
+  document.getElementById('fLink').value='';
+  fillPlatSelect('');
+  const t=curCat==='all'?'tugas':curCat;
+  fillCourseSelect('',!TYPES[t].needCourse);
+  pickType(t);
+  document.getElementById('fTime').value=TYPES[t].time;
   openModal('taskModal');
 }
+
 function editTask(id){
   const t=tasks.find(x=>x.id===id);if(!t)return;
   editId=id;
-  document.getElementById('formTitle').textContent='Edit Tugas';
+  const ty=typeOf(t);
   document.getElementById('fName').value=t.name;
-  fillCourseSelect(t.course);
+  fillCourseSelect(t.course||'',!TYPES[ty].needCourse);
+  pickType(ty);
+  if(t.sub)document.getElementById('fSub').value=t.sub;
   document.getElementById('fDate').value=t.dueDate;
   document.getElementById('fTime').value=t.dueTime;
   document.getElementById('fNotes').value=t.notes||'';
+  document.getElementById('fLink').value=t.link||'';
+  fillPlatSelect(t.plat||'');
   openModal('taskModal');
 }
+
 function saveTask(){
+  const T=TYPES[formType];
   const name=document.getElementById('fName').value.trim();
   const course=document.getElementById('fCourse').value;
+  const sub=T.sub?document.getElementById('fSub').value:'';
   const date=document.getElementById('fDate').value;
   const time=document.getElementById('fTime').value;
   const notes=document.getElementById('fNotes').value.trim();
-  if(!name||!course||!date||!time){toast('Lengkapi nama, mata kuliah, tanggal, dan jam');return;}
+  const plat=document.getElementById('fPlat').value,pf=platByName(plat);
+  const linkRaw=document.getElementById('fLink').value.trim();
+  const fixed=!!(pf&&pf.url);
+  const link=fixed?'':safeUrl(linkRaw);
+  if(!fixed&&linkRaw&&!link){toast('Tautan tidak valid. Awali dengan https://');return;}
+  if(!name||!date||!time||(T.needCourse&&!course)){toast(T.needCourse?'Lengkapi nama, mata kuliah, tanggal, dan jam':'Lengkapi nama, tanggal, dan jam');return;}
   if(editId){
     const t=tasks.find(x=>x.id===editId);
-    if(t){t.name=name;t.course=course;t.dueDate=date;t.dueTime=time;t.notes=notes;}
-    toast('Tugas diperbarui');
+    if(t){t.type=formType;t.sub=sub;t.name=name;t.course=course;t.dueDate=date;t.dueTime=time;t.notes=notes;t.link=link;t.plat=plat;}
+    toast(T.label+' diperbarui');
   }else{
-    tasks.push({id:Date.now(),name:name,course:course,dueDate:date,dueTime:time,notes:notes,completed:false,createdAt:new Date().toISOString()});
-    toast('Tugas ditambahkan');
+    tasks.push({id:Date.now(),type:formType,sub:sub,name:name,course:course,dueDate:date,dueTime:time,notes:notes,link:link,plat:plat,completed:false,createdAt:new Date().toISOString()});
+    toast(T.label+' ditambahkan');
   }
   saveTasks();renderTasks();closeModal('taskModal');
 }
+
 function toggleComplete(id){
   const task=tasks.find(t=>t.id===id);
   if(!task)return;
   task.completed=!task.completed;
   saveTasks();renderTasks();
+  const ty=typeOf(task);
+  if(task.completed&&ty!=='tugas'){toast(TYPES[ty].label+' ditandai selesai');return;}
   if(task.completed){
     const pesan=[
       'Akhirnya selesai juga. Tenggatnya sampai terharu, tuh. Kerja bagus!',
@@ -378,13 +548,13 @@ function toggleComplete(id){
     ];
     alert('🎉 Tugas selesai!\n\n'+pesan[Math.floor(Math.random()*pesan.length)]);
   }else{
-    toast('Tugas dikembalikan menjadi belum selesai');
+    toast(TYPES[ty].label+' dikembalikan menjadi belum selesai');
   }
 }
 function deleteTask(id){deleteId=id;openModal('confirmModal');}
 function confirmDelete(){
   tasks=tasks.filter(t=>t.id!==deleteId);
-  saveTasks();renderTasks();closeModal('confirmModal');toast('Tugas dihapus');
+  saveTasks();renderTasks();closeModal('confirmModal');toast('Dihapus');
 }
 function toggleNotes(id){const e=document.getElementById('notes-'+id);if(e)e.classList.toggle('show');}
 function setFilter(f){
@@ -397,10 +567,11 @@ function dueOf(t){return new Date(t.dueDate+'T'+t.dueTime);}
 function statusOf(t){
   if(t.completed)return 'completed';
   const diff=dueOf(t)-new Date();
-  if(diff<0)return 'late';
+  if(diff<0)return typeOf(t)==='tugas'?'late':'passed';
   if(diff<=86400000)return 'urgent';
   return 'ontime';
 }
+
 function fmtDate(t){
   const d=dueOf(t);
   const hari=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
@@ -413,7 +584,7 @@ function countdown(t){
   const a=Math.abs(diff);
   const d=Math.floor(a/86400000),h=Math.floor(a%86400000/3600000),m=Math.floor(a%3600000/60000);
   const s=d>0?d+' hari '+h+' jam':h>0?h+' jam '+m+' menit':m+' menit';
-  return diff<0?'⏰ Terlambat '+s:'⏳ '+s+' lagi';
+  return diff<0?(typeOf(t)==='tugas'?'⏰ Terlambat ':'⌛ Sudah lewat ')+s:'⏳ '+s+' lagi';
 }
 
 function renderTasks(){
@@ -446,23 +617,32 @@ function renderTasks(){
 
 function renderTasksNow(){
   const sorted=[...tasks].sort((a,b)=>dueOf(a)-dueOf(b));
-  const list=sorted.filter(t=>currentFilter==='completed'?t.completed:currentFilter==='pending'?!t.completed:true);
-  const done=tasks.filter(t=>t.completed).length;
-  document.getElementById('progressText').textContent=done+'/'+tasks.length;
-  document.getElementById('progressFill').style.width=(tasks.length?Math.round(done/tasks.length*100):0)+'%';
+  const inCat=t=>curCat==='all'||typeOf(t)===curCat;
+  const list=sorted.filter(t=>inCat(t)&&(currentFilter==='completed'?t.completed:currentFilter==='pending'?!t.completed:true));
+  const scope=tasks.filter(inCat);
+  const done=scope.filter(t=>t.completed).length;
+  document.getElementById('progressLabel').textContent=curCat==='all'?'Progres selesai':'Progres '+TYPES[curCat].label.toLowerCase()+' selesai';
+  document.getElementById('progressText').textContent=done+'/'+scope.length;
+  document.getElementById('progressFill').style.width=(scope.length?Math.round(done/scope.length*100):0)+'%';
+  const open=t=>!t.completed&&statusOf(t)!=='passed';
+  document.getElementById('cnt-all').textContent=tasks.filter(open).length;
+  ['tugas','ujian','kegiatan'].forEach(k=>{document.getElementById('cnt-'+k).textContent=tasks.filter(t=>typeOf(t)===k&&open(t)).length;});
   const box=document.getElementById('tasksList');
   box.innerHTML='';
-  document.getElementById('emptyState').style.display=list.length?'none':'block';
+  const em=document.getElementById('emptyState');
+  em.style.display=list.length?'none':'block';
+  em.innerHTML='📭<br>Belum ada '+(curCat==='all'?'agenda':TYPES[curCat].label.toLowerCase())+'.<br>Ketuk tombol + untuk menambah.';
   list.forEach(t=>{
-    const st=statusOf(t);
-    const label={completed:'✅ Selesai',late:'⏰ Terlambat',urgent:'⚡ Mendesak',ontime:'⏳ Tepat waktu'}[st];
+    const ty=typeOf(t),T=TYPES[ty],st=statusOf(t);
+    const label={completed:'✅ Selesai',late:'⏰ Terlambat',passed:'⌛ Sudah lewat',urgent:ty==='tugas'?'⚡ Mendesak':'⚡ Segera',ontime:'⏳ Tepat waktu'}[st];
     const c=courseById(t.course);
-    const icon=c?c.icon:'📘';
+    const icon=c?c.icon:T.icon;
     const el=document.createElement('div');
-    el.className='task '+(st==='late'?'late':st==='urgent'?'urgent':st==='completed'?'completed':'');
+    el.className='task t-'+ty+' '+(st==='late'?'late':st==='urgent'?'urgent':st==='completed'?'completed':st==='passed'?'passed':'');
     el.innerHTML=
+      '<span class="tchip '+ty+'">'+T.icon+' '+T.label+(t.sub?' · '+esc(t.sub):'')+'</span>'+
       '<div class="tname">'+esc(t.name)+'</div>'+
-      '<div class="tcourse">'+esc(icon)+' '+esc(t.course)+'</div>'+
+      (t.course?'<div class="tcourse">'+esc(icon)+' '+esc(t.course)+'</div>':'')+
       '<div>📅 '+esc(fmtDate(t))+'</div>'+
       '<span class="badge '+(st==='ontime'?'':st)+'">'+label+'</span>'+
       '<div class="countdown" id="cd-'+t.id+'">'+esc(countdown(t))+'</div>'+
@@ -471,11 +651,13 @@ function renderTasksNow(){
         '<button class="ok" onclick="toggleComplete('+t.id+')">'+(t.completed?'↩️ Belum':'✓ Selesai')+'</button>'+
         '<button onclick="editTask('+t.id+')">✎ Edit</button>'+
         (t.notes?'<button onclick="toggleNotes('+t.id+')">📝 Catatan</button>':'')+
+        (resolveLink(t)?'<a class="linkbtn" href="'+esc(resolveLink(t))+'" target="_blank" rel="noopener noreferrer">'+esc(linkBtnLabel(t))+'</a>':'')+
         '<button class="del" onclick="deleteTask('+t.id+')">🗑</button>'+
       '</div>';
     box.appendChild(el);
   });
 }
+
 function tickCountdowns(){
   tasks.forEach(t=>{const e=document.getElementById('cd-'+t.id);if(e)e.textContent=countdown(t);});
 }
@@ -492,11 +674,12 @@ function exportToICS(){
   const now=icsUtc(new Date());
   tasks.forEach(t=>{
     const start=dueOf(t);
-    const end=new Date(start.getTime()+30*60000);
+    const ty=typeOf(t);
+    const end=new Date(start.getTime()+TYPES[ty].dur*60000);
     s+='BEGIN:VEVENT\r\nUID:task-'+t.id+'@tera-agenda\r\nDTSTAMP:'+now+'\r\n'+
        'DTSTART;TZID=Asia/Jakarta:'+icsDate(start)+'\r\nDTEND;TZID=Asia/Jakarta:'+icsDate(end)+'\r\n'+
-       'SUMMARY:'+escICS(t.name+' ('+t.course+')')+'\r\n'+
-       'DESCRIPTION:'+escICS(t.notes||('Mata kuliah: '+t.course))+'\r\n'+
+       'SUMMARY:'+escICS((ty==='tugas'?'':'['+TYPES[ty].label+(t.sub?' '+t.sub:'')+'] ')+t.name+(t.course?' ('+t.course+')':''))+'\r\n'+
+       'DESCRIPTION:'+escICS((t.notes||(t.course?('Mata kuliah: '+t.course):TYPES[ty].label))+(resolveLink(t)?'\n'+resolveLink(t):''))+'\r\n'+
        'BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-P1D\r\nDESCRIPTION:'+escICS('H-1: '+t.name)+'\r\nEND:VALARM\r\nEND:VEVENT\r\n';
   });
   s+='END:VCALENDAR\r\n';
@@ -532,7 +715,7 @@ function exportToICS(){
         .filter(item => Number.isFinite(item.due.getTime()))
         .sort((a, b) => a.due - b.due);
 
-      const overdue = pending.filter(item => item.due < now);
+      const overdue = pending.filter(item => item.due < now && typeOf(item.task) === 'tugas');
       const upcoming = pending.filter(item => item.due >= now);
       const today = upcoming.filter(item => item.due.toDateString() === day);
 
@@ -542,7 +725,7 @@ function exportToICS(){
       const period = hour < 11 ? 'pagi' : hour < 15 ? 'siang' : hour < 18 ? 'sore' : 'malam';
       el('svGreeting').textContent = `Selamat ${period}${userName ? ', ' + userName : ''}.`;
 
-      el('svToday').textContent = `${today.length} tugas hari ini`;
+      el('svToday').textContent = `${today.length} agenda hari ini`;
       el('svLate').textContent = `${overdue.length} terlambat`;
       el('svLate').dataset.overdue = String(overdue.length > 0);
 
@@ -557,9 +740,9 @@ function exportToICS(){
           : 'Agenda lagi kosong';
         el('svFocusCourse').textContent = tasks.length
           ? 'Kamu bisa menambahkan tugas saat ada agenda baru.'
-          : 'Tambahkan tugas pertamamu untuk mulai.';
+          : 'Tambahkan agenda pertamamu untuk mulai.';
         el('svFocusDeadline').textContent = 'Siap untuk tugas baru';
-        el('svFocusAction').textContent = 'Tambah tugas +';
+        el('svFocusAction').textContent = 'Tambah agenda +';
         return;
       }
 
@@ -569,9 +752,13 @@ function exportToICS(){
         ? 'Perlu perhatian'
         : due.toDateString() === day ? 'Hari ini' : 'Tenggat berikutnya';
 
-      el('svFocusIcon').textContent = course ? course.icon : '📘';
+      el('svFocusIcon').textContent = course ? course.icon : TYPES[typeOf(task)].icon;
       el('svFocusTitle').textContent = task.name;
-      el('svFocusCourse').textContent = `${task.course} · ${fmtDate(task)}`;
+      const ty = typeOf(task), parts = [];
+      if (ty !== 'tugas') parts.push(TYPES[ty].label + (task.sub ? ' ' + task.sub : ''));
+      if (task.course) parts.push(task.course);
+      parts.push(fmtDate(task));
+      el('svFocusCourse').textContent = parts.join(' · ');
       el('svFocusDeadline').textContent = countdown(task);
       el('svFocusAction').textContent = 'Lihat tugas →';
     }
@@ -627,6 +814,7 @@ document.addEventListener('DOMContentLoaded',function(){
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&document.getElementById('nameModal').classList.contains('show')&&document.activeElement.id==='nameInput')saveUserName();
 });
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
   <!-- TERA: FOOTER DAN TENTANG -->
@@ -689,3 +877,4 @@ document.addEventListener('keydown',function(e){
 </div>
 <!-- AKHIR TERA: FOOTER DAN TENTANG -->
 </html>
+ 
