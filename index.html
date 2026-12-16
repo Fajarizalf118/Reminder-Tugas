@@ -18,7 +18,7 @@ body.dark{--card:rgba(30,41,59,.95);--text:#e8eefc;--muted:#9fb0cf;--border:#334
 body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;background:linear-gradient(160deg,var(--bg1) 0%,#1e40af 45%,var(--bg2) 100%) fixed;padding-bottom:110px}
 body.dark{background:linear-gradient(160deg,#050b1c 0%,#0b1f4d 55%,#1e3a8a 100%) fixed}
 header{display:flex;align-items:center;gap:12px;padding:18px 16px 10px;color:#fff;max-width:600px;margin:0 auto}
-header svg{width:48px;height:48px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+header img.logo{width:48px;height:48px;object-fit:contain;flex-shrink:0;border-radius:12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .htext{flex:1;min-width:0}
 .htext h1{font-size:19px;letter-spacing:.2px}
 .htext p{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -146,14 +146,7 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
 </head>
 <body>
 <header>
-  <svg viewBox="0 0 64 64" aria-label="Logo">
-    <rect width="64" height="64" rx="16" fill="#fff"/>
-    <rect x="14" y="16" width="36" height="34" rx="5" fill="#2563eb"/>
-    <rect x="14" y="16" width="36" height="9" rx="4" fill="#1e40af"/>
-    <rect x="21" y="11" width="4" height="10" rx="2" fill="#f59e0b"/>
-    <rect x="39" y="11" width="4" height="10" rx="2" fill="#f59e0b"/>
-    <path d="M23 38l6 6 12-13" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
+  <img class="logo" src="icon-192.png" alt="Logo TERA">
   <div class="htext"><h1>TERA</h1><p id="greeting">Halo!</p></div>
   <button class="hbtn" onclick="openName()" title="Ubah nama">👤</button>
   <button class="hbtn" id="themeBtn" onclick="toggleTheme()" title="Mode gelap">🌙</button>
