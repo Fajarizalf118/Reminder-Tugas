@@ -168,6 +168,7 @@ body.dark .pchip.sel{background:#1e3a8a;color:#fff}
 .dempty{color:#c7daf5;font-size:13px}
 .task.completed .badge,.task.completed .countdown{display:none}
 .hadd{display:none}
+body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
 .dquote{display:none}
 @media (min-width:1200px){
  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 420px at 88% -8%,rgba(56,189,248,.30),transparent 60%),radial-gradient(800px 520px at -5% 105%,rgba(99,102,241,.28),transparent 60%)}
@@ -200,6 +201,14 @@ body.dark .pchip.sel{background:#1e3a8a;color:#fff}
  .hadd:hover{transform:translateY(-2px)}
  .colC #tasksList{align-items:start}
  .colC .actions button,.colC .actions .linkbtn{white-space:nowrap}
+ .colC .actions:not(.done){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ .colC .actions button,.colC .actions .linkbtn{min-width:0;padding:10px 6px;overflow:hidden;text-overflow:ellipsis}
+ .colC .actions .ok{grid-column:span 6;order:1}
+ .colC .actions .linkbtn{grid-column:span 3;order:2}
+ .colC .actions:has(.linkbtn) .ok{grid-column:span 3}
+ .colC .actions .edit,.colC .actions .cat,.colC .actions .del{grid-column:span 2;order:3}
+ .colC .actions:not(:has(.cat)) .edit{grid-column:span 4}
+ .colL .tools{flex-direction:column}
  .tera-brand,.card.progress{display:none}
  header #greeting{display:none}
  header .htext h1::after{content:"Agenda Kuliah";font-size:15px;font-weight:500;opacity:.8;margin-left:12px}
@@ -775,8 +784,8 @@ function renderTasksNow(){
       (t.notes?'<div class="notes" id="notes-'+t.id+'">'+esc(t.notes)+'</div>':'')+
       (t.completed?'<div class="actions done"><span class="donepill">✓ Selesai</span><button class="dlink" onclick="openDetail('+t.id+')">Lihat detail →</button></div>':'<div class="actions">'+
         '<button class="ok" onclick="toggleComplete('+t.id+')">'+(t.completed?'↩️ Belum':'✓ Selesai')+'</button>'+
-        '<button onclick="editTask('+t.id+')">✎ Edit</button>'+
-        (t.notes?'<button onclick="toggleNotes('+t.id+')">📝 Catatan</button>':'')+
+        '<button class="edit" onclick="editTask('+t.id+')">✎ Edit</button>'+
+        (t.notes?'<button class="cat" onclick="toggleNotes('+t.id+')">📝 Catatan</button>':'')+
         (resolveLink(t)?'<a class="linkbtn" href="'+esc(resolveLink(t))+'" target="_blank" rel="noopener noreferrer">'+esc(linkBtnLabel(t))+'</a>':'')+
         '<button class="del" onclick="deleteTask('+t.id+')">🗑</button>'+
       '</div>');
