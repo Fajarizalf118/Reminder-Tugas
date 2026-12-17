@@ -153,7 +153,7 @@ body.dark .pchip.sel{background:#1e3a8a;color:#fff}
 .fab::before{content:attr(data-tip);position:absolute;right:72px;top:50%;transform:translateY(-50%) scale(.92);background:#0b1f4d;color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
 .fab:hover::before,.fab:focus-visible::before,.fab.tip::before{opacity:1;transform:translateY(-50%)}
 .dash{margin-bottom:12px}
-.dstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.dstats .dcard:last-child{grid-column:1/-1}
+.dstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.dstats .dcard:nth-child(3){grid-column:1/-1}
 .dcard,.dpanel{background:linear-gradient(145deg,#122d5c,#071529 80%);border:1px solid #93c5fd33;border-radius:18px;padding:14px;color:#fff;box-shadow:var(--shadow)}
 .dcard small{display:block;color:#bfdbfe;font-size:12px}.dcard b{display:block;font-size:26px;margin:2px 0}.dcard em{font-style:normal;color:#c7daf5;font-size:12px}
 .dpanel{margin-bottom:8px}.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.dhead h3{font-size:15px}
@@ -166,6 +166,34 @@ body.dark .pchip.sel{background:#1e3a8a;color:#fff}
 .dnx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #93c5fd22}.dnx:first-child{border-top:none}
 .dnx small{display:block;color:#c7daf5;font-size:12px}.dnx span{background:#1e3a8a;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .dempty{color:#c7daf5;font-size:13px}
+.dquote{display:none}
+@media (min-width:1200px){
+ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 420px at 88% -8%,rgba(56,189,248,.30),transparent 60%),radial-gradient(800px 520px at -5% 105%,rgba(99,102,241,.28),transparent 60%)}
+ body{padding-bottom:48px}
+ header{max-width:1360px;padding:24px 28px 16px}
+ header .htext h1{font-size:26px;letter-spacing:.4px}
+ header .htext p{font-size:15px}
+ .hlogo{height:54px}
+ .hbtn{width:46px;height:46px}
+ .wrap{max-width:1360px;padding:8px 28px}
+ .topstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+ .topstats .dstats{display:contents}
+ .topstats .dcard{grid-column:auto!important;transition:.25s}
+ .topstats .dcard:hover{transform:translateY(-3px);border-color:#93c5fd77}
+ .topstats .dcard b{font-size:34px}
+ .topstats .dquote{display:flex;align-items:center;font-size:19px;font-weight:700;line-height:1.35;background:linear-gradient(135deg,#1d4ed8,#0ea5e9)}
+ .cols{display:grid;grid-template-columns:310px minmax(0,1fr) 350px;gap:22px;align-items:start}
+ .colL,.colC,.colR{min-width:0}
+ .colC #tasksList{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;max-height:calc(100vh - 390px);min-height:260px;overflow-y:auto;padding:2px 8px 6px 2px;scrollbar-width:thin;scrollbar-color:#93c5fd66 transparent}
+ .colC #tasksList .task{margin-bottom:0}
+ .colC .task:hover{transform:translateY(-2px)}
+ .colC .empty{padding:60px 10px}
+ .dbar{height:150px}
+ .dpanel{padding:18px}
+ .tera-footer{max-width:1304px}
+ .modal{align-items:center}
+ .sheet{border-radius:24px;max-width:560px;animation:rise .3s ease}
+}
 .purl{margin-top:6px;padding:8px 10px;font-size:14px}
 </style>
 </head>
@@ -198,6 +226,7 @@ body.dark .pchip.sel{background:#1e3a8a;color:#fff}
       <div class="dcard"><small>Selesai</small><b id="dSel">0</b><em id="dSelOf">dari 0 agenda</em></div>
       <div class="dcard"><small>Produktivitas minggu ini</small><b id="dProd">0%</b><em>agenda minggu ini yang selesai</em></div>
       <div class="dcard"><small>Tenggat terdekat</small><b id="dSoon">-</b><em id="dSoonName">Belum ada</em></div>
+      <div class="dcard dquote"><span>“Langkah kecil,<br>hasil besar.”</span></div>
     </div>
     <div class="dpanel">
       <div class="dhead"><h3>Ringkasan Aktivitas</h3><div class="dtabs"><button class="dtab active" data-p="week" onclick="setDash('week')">Minggu</button><button class="dtab" data-p="month" onclick="setDash('month')">Bulan</button><button class="dtab" data-p="sem" onclick="setDash('sem')">Semester</button></div></div>
@@ -901,6 +930,29 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&document.getElementById('nameModal').classList.contains('show')&&document.activeElement.id==='nameInput')saveUserName();
 });
 window.addEventListener('load',()=>{const f=document.getElementById('fab');f.classList.add('tip');setTimeout(()=>f.classList.remove('tip'),3000);});
+(function(){
+  const mq=matchMedia('(min-width:1200px)');
+  let orig=null;
+  const mk=c=>{const d=document.createElement('div');d.className=c;return d;};
+  function layout(){
+    const wrap=document.querySelector('.wrap'),dash=document.getElementById('dash');
+    if(!wrap||!dash)return;
+    if(!orig)orig=Array.from(wrap.children);
+    const desk=wrap.querySelector(':scope > .desk');
+    if(mq.matches&&!desk){
+      const d=mk('desk'),top=mk('topstats'),cols=mk('cols'),L=mk('colL'),C=mk('colC'),R=mk('colR');
+      top.appendChild(dash.querySelector('.dstats'));
+      [['.tera-brand',L],['.card.progress',L],['#svHome',L],['.tools',L],['.cats',C],['.filters',C],['#tasksList',C],['#emptyState',C],['#dash',R]].forEach(([q,p])=>{const e=wrap.querySelector(q);if(e)p.appendChild(e);});
+      cols.append(L,C,R);d.append(top,cols);wrap.appendChild(d);
+    }else if(!mq.matches&&desk){
+      dash.insertBefore(desk.querySelector('.dstats'),dash.firstChild);
+      orig.forEach(e=>wrap.appendChild(e));
+      desk.remove();
+    }
+  }
+  window.addEventListener('load',layout);
+  mq.addEventListener('change',layout);
+})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
