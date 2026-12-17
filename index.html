@@ -8,8 +8,6 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="TERA">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>TERA — Agenda Kuliah</title>
 <style>
 :root{--bg1:#0b1f4d;--bg2:#3b82f6;--card:rgba(255,255,255,.94);--text:#0f1b3d;--muted:#64748b;--primary:#2563eb;--primary2:#60a5fa;--border:#e2e8f0;--soft:#eef4ff;--danger:#dc2626;--ok:#16a34a;--warn:#f59e0b;--shadow:0 8px 24px rgba(11,31,77,.18)}
@@ -18,7 +16,7 @@ body.dark{--card:rgba(30,41,59,.95);--text:#e8eefc;--muted:#9fb0cf;--border:#334
 body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;background:linear-gradient(160deg,var(--bg1) 0%,#1e40af 45%,var(--bg2) 100%) fixed;padding-bottom:110px}
 body.dark{background:linear-gradient(160deg,#050b1c 0%,#0b1f4d 55%,#1e3a8a 100%) fixed}
 header{display:flex;align-items:center;gap:12px;padding:18px 16px 10px;color:#fff;max-width:600px;margin:0 auto}
-header img.logo{width:48px;height:48px;object-fit:contain;flex-shrink:0;border-radius:12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+header svg{width:48px;height:48px;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .htext{flex:1;min-width:0}
 .htext h1{font-size:19px;letter-spacing:.2px}
 .htext p{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -141,12 +139,39 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
 .badge.passed{background:#e5e7eb;color:#374151}
 .actions .linkbtn{flex:1;min-width:70px;padding:10px;border-radius:10px;font-size:13px;text-align:center;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;text-decoration:none;transition:.2s}
 .actions .linkbtn:active{transform:scale(.95)}
+.hlogo{height:44px;width:auto;flex-shrink:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.pchip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid var(--border);border-radius:14px;background:var(--soft);color:var(--text);font:inherit;font-size:13px;text-align:center;cursor:pointer}
+.pchip .pi{font-size:22px}
+.pchip.sel{border-color:var(--primary);background:#dbeafe;color:#1e3a8a;font-weight:700}
+body.dark .pchip.sel{background:#1e3a8a;color:#fff}
+.tplat{font-size:13px;color:var(--muted);margin-top:2px}
+.actions.done{align-items:center;justify-content:space-between}
+.donepill{background:#dcfce7;color:#166534;font-weight:700;font-size:13px;padding:8px 14px;border-radius:99px}
+.actions .dlink{flex:0 0 auto;background:none;color:var(--primary);font-weight:700}
+.fab{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;box-shadow:0 0 0 6px rgba(59,130,246,.22),0 10px 28px rgba(37,99,235,.55)}
+.fab::before{content:attr(data-tip);position:absolute;right:72px;top:50%;transform:translateY(-50%) scale(.92);background:#0b1f4d;color:#fff;font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+.fab:hover::before,.fab:focus-visible::before,.fab.tip::before{opacity:1;transform:translateY(-50%)}
+.dash{margin-bottom:12px}
+.dstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.dstats .dcard:last-child{grid-column:1/-1}
+.dcard,.dpanel{background:linear-gradient(145deg,#122d5c,#071529 80%);border:1px solid #93c5fd33;border-radius:18px;padding:14px;color:#fff;box-shadow:var(--shadow)}
+.dcard small{display:block;color:#bfdbfe;font-size:12px}.dcard b{display:block;font-size:26px;margin:2px 0}.dcard em{font-style:normal;color:#c7daf5;font-size:12px}
+.dpanel{margin-bottom:8px}.dhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.dhead h3{font-size:15px}
+.dtabs{display:flex;gap:4px;background:#0b1f4d;border-radius:99px;padding:3px}
+.dtab{border:none;background:transparent;color:#bfdbfe;padding:6px 10px;border-radius:99px;font:inherit;font-size:12px;cursor:pointer}.dtab.active{background:#2563eb;color:#fff;font-weight:700}
+.dchart{display:flex;gap:6px;align-items:flex-end}.dcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#bfdbfe}
+.dbar{height:110px;width:100%;display:flex;align-items:flex-end}.dtot{width:100%;position:relative;overflow:hidden;background:rgba(147,197,253,.3);border-radius:6px 6px 2px 2px;min-height:3px}
+.ddone{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#38bdf8,#2563eb)}
+.dlegend{font-size:11px;color:#bfdbfe;margin-top:8px}
+.dnx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #93c5fd22}.dnx:first-child{border-top:none}
+.dnx small{display:block;color:#c7daf5;font-size:12px}.dnx span{background:#1e3a8a;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.dempty{color:#c7daf5;font-size:13px}
 .purl{margin-top:6px;padding:8px 10px;font-size:14px}
 </style>
 </head>
 <body>
 <header>
-  <img class="logo" src="icon-192.png" alt="Logo TERA">
+  <img src="logo-t.png" alt="TERA" class="hlogo">
   <div class="htext"><h1>TERA</h1><p id="greeting">Halo!</p></div>
   <button class="hbtn" onclick="openName()" title="Ubah nama">👤</button>
   <button class="hbtn" id="themeBtn" onclick="toggleTheme()" title="Mode gelap">🌙</button>
@@ -168,11 +193,24 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
     <div class="row"><span id="progressLabel">Progres selesai</span><b id="progressText">0/0</b></div>
     <div class="bar"><div id="progressFill"></div></div>
   </div>
+  <section class="dash" id="dash">
+    <div class="dstats">
+      <div class="dcard"><small>Selesai</small><b id="dSel">0</b><em id="dSelOf">dari 0 agenda</em></div>
+      <div class="dcard"><small>Produktivitas minggu ini</small><b id="dProd">0%</b><em>agenda minggu ini yang selesai</em></div>
+      <div class="dcard"><small>Tenggat terdekat</small><b id="dSoon">-</b><em id="dSoonName">Belum ada</em></div>
+    </div>
+    <div class="dpanel">
+      <div class="dhead"><h3>Ringkasan Aktivitas</h3><div class="dtabs"><button class="dtab active" data-p="week" onclick="setDash('week')">Minggu</button><button class="dtab" data-p="month" onclick="setDash('month')">Bulan</button><button class="dtab" data-p="sem" onclick="setDash('sem')">Semester</button></div></div>
+      <div class="dchart" id="dChart"></div>
+      <p class="dlegend">Biru: selesai. Abu-biru: total agenda per periode tenggat.</p>
+    </div>
+    <div class="dpanel"><div class="dhead"><h3>Tenggat Terdekat</h3></div><div id="dNext"></div></div>
+  </section>
   <div class="cats" id="cats">
     <button class="cat-btn active" data-cat="all" onclick="setCat('all')">Semua <span class="cnt" id="cnt-all">0</span></button>
     <button class="cat-btn" data-cat="tugas" onclick="setCat('tugas')">Tugas <span class="cnt" id="cnt-tugas">0</span></button>
     <button class="cat-btn" data-cat="ujian" onclick="setCat('ujian')">Ujian <span class="cnt" id="cnt-ujian">0</span></button>
-    <button class="cat-btn" data-cat="kegiatan" onclick="setCat('kegiatan')">Kegiatan <span class="cnt" id="cnt-kegiatan">0</span></button>
+    <button class="cat-btn" data-cat="kegiatan" onclick="setCat('kegiatan')">Aktivitas <span class="cnt" id="cnt-kegiatan">0</span></button>
   </div>
   <div class="filters">
     <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Semua</button>
@@ -219,7 +257,7 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
   <div class="empty" id="emptyState">📭<br>Belum ada tugas.<br>Ketuk tombol + untuk menambah.</div>
 </div>
 
-<button class="fab" onclick="openTaskForm()" aria-label="Tambah tugas">+</button>
+<button class="fab" id="fab" data-tip="Tambah Agenda" onclick="openTaskForm()" aria-label="Tambah agenda">+</button>
 
 <div class="modal" id="nameModal"><div class="sheet">
   <h2>👋 Siapa namamu?</h2>
@@ -234,7 +272,7 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
   <div class="typepick" id="typePick">
     <button type="button" data-type="tugas" onclick="pickType('tugas')">📘 Tugas</button>
     <button type="button" data-type="ujian" onclick="pickType('ujian')">📝 Ujian</button>
-    <button type="button" data-type="kegiatan" onclick="pickType('kegiatan')">🎯 Kegiatan</button>
+    <button type="button" data-type="kegiatan" onclick="pickType('kegiatan')">🎯 Aktivitas</button>
   </div>
   <div id="subWrap" style="display:none"><label id="subLabel">Jenis ujian</label><select id="fSub"></select></div>
   <label id="lblName">Nama tugas</label>
@@ -245,8 +283,8 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
     <div><label id="lblDate">Tanggal tenggat</label><input id="fDate" type="date"></div>
     <div><label>Jam</label><input id="fTime" type="time" value="23:59"></div>
   </div>
-  <label id="lblLink">Tempat pengumpulan (opsional)</label>
-  <select id="fPlat" onchange="onPlatChange()"></select>
+  <label id="lblLink">Jenis pengumpulan (opsional)</label>
+  <input type="hidden" id="fPlat"><div class="pgrid" id="platPick"></div>
   <p id="platHint" style="display:none;font-size:13px;color:var(--muted);margin-top:6px"></p>
   <input id="fLink" type="url" maxlength="300" placeholder="Tempel link (opsional)" style="display:none;margin-top:8px">
   <label>Catatan (opsional)</label>
@@ -267,6 +305,13 @@ body.dark .typepick button.sel{background:#1e3a8a;color:#fff}
   <label style="margin-top:18px">Daftar tempat</label>
   <div id="platList"></div>
   <div class="btnrow"><button class="btn" onclick="closePlatforms()">Tutup</button></div>
+</div></div>
+
+<div class="modal" id="detailModal"><div class="sheet">
+  <h2 id="dtTitle"></h2>
+  <div id="dtBody"></div>
+  <div class="btnrow"><button class="btn" onclick="closeModal('detailModal')">Tutup</button><button class="btn primary" id="dtEdit">Edit</button></div>
+  <div class="btnrow"><button class="btn" id="dtUndo">Tandai belum selesai</button><button class="btn danger" id="dtDel">Hapus</button></div>
 </div></div>
 
 <div class="modal" id="courseModal"><div class="sheet">
@@ -303,10 +348,10 @@ const DEFAULT_COURSES=[
 const TYPES={
   tugas:{label:'Tugas',icon:'📘',name:'Nama tugas',date:'Tanggal tenggat',ph:'Contoh: Makalah Bab 2',time:'23:59',dur:30,needCourse:true,sub:null},
   ujian:{label:'Ujian',icon:'📝',name:'Nama ujian',date:'Tanggal ujian',ph:'Contoh: UTS Akuntansi',time:'08:00',dur:120,needCourse:true,sub:{label:'Jenis ujian',opts:['UTS','UAS','Kuis','Praktikum','Lainnya']}},
-  kegiatan:{label:'Kegiatan',icon:'🎯',name:'Nama kegiatan',date:'Tanggal kegiatan',ph:'Contoh: Seminar Bisnis Digital',time:'09:00',dur:120,needCourse:false,sub:{label:'Jenis kegiatan',opts:['Seminar','Workshop','Lomba','Organisasi','Lainnya']}}
+  kegiatan:{label:'Aktivitas',icon:'🎯',name:'Nama aktivitas',date:'Tanggal aktivitas',ph:'Contoh: Seminar Bisnis Digital',time:'09:00',dur:120,needCourse:false,sub:{label:'Jenis aktivitas',opts:['Seminar','Workshop','Lomba','Organisasi','Lainnya']}}
 };
 let curCat='all',formType='tugas',platforms=[],lastPlat='';
-const DEFAULT_PLATFORMS=[{id:101,name:'E-learning',icon:'🎓',url:''},{id:102,name:'Google Drive',icon:'📁',url:''},{id:103,name:'Google Classroom',icon:'🏫',url:''}];
+const DEFAULT_PLATFORMS=[{id:101,name:'Google Drive',icon:'📁',url:''},{id:102,name:'Elearning (IWU)',icon:'🎓',url:''},{id:103,name:'Offline (Langsung)',icon:'📍',url:'',nolink:true},{id:104,name:'Lainnya',icon:'⋯',url:''}];
 let tasks=[],courses=[],userName='',currentFilter='all',editId=null,deleteId=null,selEmoji=EMOJIS[0];
 
 function safeUrl(u){
@@ -326,11 +371,18 @@ function savePlatforms(){localStorage.setItem('platforms',JSON.stringify(platfor
 function platByName(n){return platforms.find(p=>p.name===n);}
 function resolveLink(t){const p=platByName(t.plat);if(p&&p.url)return p.url;return t.link||'';}
 function linkBtnLabel(t){const p=platByName(t.plat);return p?(p.icon||'🔗')+' '+p.name:'🔗 '+linkLabel(resolveLink(t));}
+function renderPlatChips(){
+  const cur=document.getElementById('fPlat').value;
+  document.getElementById('platPick').innerHTML=platforms.map(p=>'<button type="button" class="pchip'+(p.name===cur?' sel':'')+'" data-n="'+esc(p.name)+'" onclick="pickPlat(this.dataset.n)"><span class="pi">'+esc(p.icon||'🔗')+'</span>'+esc(p.name)+'</button>').join('')+'<button type="button" class="pchip" data-n="__manage" onclick="pickPlat(this.dataset.n)"><span class="pi">⚙️</span>Atur</button>';
+}
+function pickPlat(n){
+  if(n==='__manage'){openPlatforms();return;}
+  const h=document.getElementById('fPlat');
+  h.value=(h.value===n)?'':n;lastPlat=h.value;renderPlatChips();onPlatChange();
+}
 function fillPlatSelect(sel){
-  const s=document.getElementById('fPlat');
-  s.innerHTML='<option value="">Tanpa tautan</option>'+platforms.map(p=>'<option value="'+esc(p.name)+'">'+esc(p.icon||'🔗')+' '+esc(p.name)+'</option>').join('')+'<option value="__manage">⚙️ Tambah atau atur tempat...</option>';
-  s.value=(sel&&platByName(sel))?sel:'';
-  onPlatChange();
+  document.getElementById('fPlat').value=(sel&&platByName(sel))?sel:'';
+  renderPlatChips();onPlatChange();
 }
 function onPlatChange(){
   const s=document.getElementById('fPlat');
@@ -339,7 +391,7 @@ function onPlatChange(){
   const p=platByName(s.value),inp=document.getElementById('fLink'),hint=document.getElementById('platHint');
   if(!p){hint.style.display='none';inp.style.display=inp.value.trim()?'block':'none';return;}
   if(p.url){inp.style.display='none';hint.style.display='block';hint.textContent='Tautan otomatis: '+linkLabel(p.url);}
-  else{hint.style.display='none';inp.style.display='block';}
+  else{hint.style.display='none';inp.style.display=p.nolink?'none':'block';}
 }
 function openPlatforms(){renderPlatList();openModal('platModal');}
 function closePlatforms(){closeModal('platModal');fillPlatSelect(lastPlat);}
@@ -369,6 +421,42 @@ function deletePlat(id){
   platforms=platforms.filter(x=>x.id!==id);
   saveTasks();savePlatforms();renderPlatList();renderTasks();toast('Tempat dihapus');
 }
+function openDetail(id){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  const ty=typeOf(t),T=TYPES[ty],lk=resolveLink(t);
+  const row=(k,v)=>v?'<p style="margin:6px 0"><b>'+k+':</b> '+v+'</p>':'';
+  document.getElementById('dtTitle').textContent=t.name;
+  document.getElementById('dtBody').innerHTML=row('Jenis',esc(T.icon+' '+T.label+(t.sub?' · '+t.sub:'')))+row('Mata kuliah',esc(t.course||''))+row('Waktu',esc(fmtDate(t)))+row('Status',esc(countdown(t)))+row('Pengumpulan',esc(t.plat||''))+(lk?'<p style="margin:6px 0"><b>Tautan:</b> <a href="'+esc(lk)+'" target="_blank" rel="noopener noreferrer" style="color:var(--primary)">'+esc(lk)+'</a></p>':'')+(t.notes?row('Catatan','<span style="white-space:pre-wrap">'+esc(t.notes)+'</span>'):'');
+  document.getElementById('dtEdit').onclick=()=>{closeModal('detailModal');editTask(id);};
+  const u=document.getElementById('dtUndo');u.style.display=t.completed?'block':'none';u.onclick=()=>{closeModal('detailModal');toggleComplete(id);};
+  document.getElementById('dtDel').onclick=()=>{closeModal('detailModal');deleteTask(id);};
+  openModal('detailModal');
+}
+let dashPer='week';
+function setDash(p){dashPer=p;document.querySelectorAll('.dtab').forEach(b=>b.classList.toggle('active',b.dataset.p===p));renderDash();}
+function dleft(t){
+  const d=dueOf(t),n=new Date();
+  const k=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000);
+  return k<=0?'Hari ini':k===1?'Besok':k+' hari lagi';
+}
+function renderDash(){
+  const el=id=>document.getElementById(id),n=new Date();
+  const done=tasks.filter(t=>t.completed).length;
+  el('dSel').textContent=done;el('dSelOf').textContent='dari '+tasks.length+' agenda';
+  const ws=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),we=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+7);
+  const wk=tasks.filter(t=>{const d=dueOf(t);return d>=ws&&d<we;});
+  el('dProd').textContent=(wk.length?Math.round(wk.filter(t=>t.completed).length/wk.length*100):0)+'%';
+  const up=tasks.filter(t=>!t.completed&&dueOf(t)>=n).sort((a,b)=>dueOf(a)-dueOf(b));
+  el('dSoon').textContent=up[0]?dleft(up[0]):'-';el('dSoonName').textContent=up[0]?up[0].name:'Belum ada';
+  el('dNext').innerHTML=up.slice(0,3).map(t=>'<div class="dnx"><div><b>'+esc(t.name)+'</b><small>'+esc(fmtDate(t))+'</small></div><span>'+dleft(t)+'</span></div>').join('')||'<p class="dempty">Tidak ada tenggat mendatang.</p>';
+  let labels,bk;
+  const add=(i,t)=>{if(bk[i]){bk[i][0]++;if(t.completed)bk[i][1]++;}};
+  if(dashPer==='week'){labels=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];bk=labels.map(()=>[0,0]);wk.forEach(t=>add((dueOf(t).getDay()+6)%7,t));}
+  else if(dashPer==='month'){labels=['M1','M2','M3','M4','M5'];bk=labels.map(()=>[0,0]);tasks.forEach(t=>{const d=dueOf(t);if(d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear())add(Math.min(4,Math.floor((d.getDate()-1)/7)),t);});}
+  else{const B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],base=n.getFullYear()*12+n.getMonth()-5;labels=[0,1,2,3,4,5].map(k=>B[(base+k)%12]);bk=labels.map(()=>[0,0]);tasks.forEach(t=>{const d=dueOf(t);add(d.getFullYear()*12+d.getMonth()-base,t);});}
+  const mx=Math.max(1,...bk.map(b=>b[0]));
+  el('dChart').innerHTML=bk.map((b,i)=>'<div class="dcol"><div class="dbar" title="'+b[1]+' selesai dari '+b[0]+'"><div class="dtot" style="height:'+(b[0]/mx*100)+'%"><div class="ddone" style="height:'+(b[0]?b[1]/b[0]*100:0)+'%"></div></div></div><span>'+labels[i]+'</span></div>').join('');
+}
 function typeOf(t){return TYPES[t.type]?t.type:'tugas';}
 function setCat(c){
   curCat=c;
@@ -384,7 +472,7 @@ function pickType(t){
   document.getElementById('lblDate').textContent=T.date;
   document.getElementById('lblCourse').textContent=T.needCourse?'Mata kuliah':'Mata kuliah (opsional)';
   document.getElementById('fName').placeholder=T.ph;
-  document.getElementById('lblLink').textContent={tugas:'Tempat pengumpulan (opsional)',ujian:'Tempat ujian (opsional)',kegiatan:'Tempat pendaftaran (opsional)'}[t];
+  document.getElementById('lblLink').textContent={tugas:'Jenis pengumpulan (opsional)',ujian:'Tempat ujian (opsional)',kegiatan:'Tempat pendaftaran (opsional)'}[t];
   const wrap=document.getElementById('subWrap'),fs=document.getElementById('fSub');
   if(T.sub){
     wrap.style.display='block';
@@ -506,9 +594,9 @@ function saveTask(){
   const notes=document.getElementById('fNotes').value.trim();
   const plat=document.getElementById('fPlat').value,pf=platByName(plat);
   const linkRaw=document.getElementById('fLink').value.trim();
-  const fixed=!!(pf&&pf.url);
-  const link=fixed?'':safeUrl(linkRaw);
-  if(!fixed&&linkRaw&&!link){toast('Tautan tidak valid. Awali dengan https://');return;}
+  const skip=!!(pf&&(pf.url||pf.nolink));
+  const link=skip?'':safeUrl(linkRaw);
+  if(!skip&&linkRaw&&!link){toast('Tautan tidak valid. Awali dengan https://');return;}
   if(!name||!date||!time||(T.needCourse&&!course)){toast(T.needCourse?'Lengkapi nama, mata kuliah, tanggal, dan jam':'Lengkapi nama, tanggal, dan jam');return;}
   if(editId){
     const t=tasks.find(x=>x.id===editId);
@@ -639,18 +727,21 @@ function renderTasksNow(){
       '<div class="tname">'+esc(t.name)+'</div>'+
       (t.course?'<div class="tcourse">'+esc(icon)+' '+esc(t.course)+'</div>':'')+
       '<div>📅 '+esc(fmtDate(t))+'</div>'+
+      (t.plat?'<div class="tplat">'+esc((platByName(t.plat)||{}).icon||'🔗')+' '+esc(t.plat)+'</div>':'')+
       '<span class="badge '+(st==='ontime'?'':st)+'">'+label+'</span>'+
       '<div class="countdown" id="cd-'+t.id+'">'+esc(countdown(t))+'</div>'+
       (t.notes?'<div class="notes" id="notes-'+t.id+'">'+esc(t.notes)+'</div>':'')+
-      '<div class="actions">'+
+      (t.completed?'<div class="actions done"><span class="donepill">✓ Selesai</span><button class="dlink" onclick="openDetail('+t.id+')">Lihat detail →</button></div>':'<div class="actions">'+
         '<button class="ok" onclick="toggleComplete('+t.id+')">'+(t.completed?'↩️ Belum':'✓ Selesai')+'</button>'+
         '<button onclick="editTask('+t.id+')">✎ Edit</button>'+
         (t.notes?'<button onclick="toggleNotes('+t.id+')">📝 Catatan</button>':'')+
         (resolveLink(t)?'<a class="linkbtn" href="'+esc(resolveLink(t))+'" target="_blank" rel="noopener noreferrer">'+esc(linkBtnLabel(t))+'</a>':'')+
         '<button class="del" onclick="deleteTask('+t.id+')">🗑</button>'+
-      '</div>';
+      '</div>');
     box.appendChild(el);
   });
+  renderDash();
+  document.getElementById('fab').dataset.tip='Tambah '+(curCat==='all'?'Agenda':TYPES[curCat].label);
 }
 
 function tickCountdowns(){
@@ -809,6 +900,7 @@ document.addEventListener('DOMContentLoaded',function(){
 document.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&document.getElementById('nameModal').classList.contains('show')&&document.activeElement.id==='nameInput')saveUserName();
 });
+window.addEventListener('load',()=>{const f=document.getElementById('fab');f.classList.add('tip');setTimeout(()=>f.classList.remove('tip'),3000);});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
@@ -872,4 +964,3 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
 </div>
 <!-- AKHIR TERA: FOOTER DAN TENTANG -->
 </html>
- 
