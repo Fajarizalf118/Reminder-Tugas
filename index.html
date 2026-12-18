@@ -188,7 +188,8 @@ body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
 @keyframes spRing{0%{box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 0 rgba(96,165,250,.55)}100%{box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 0 50px rgba(96,165,250,0)}}
 @keyframes spBar{from{transform:translateX(-100%)}to{transform:translateX(200%)}}
 @keyframes spFail{to{opacity:0;visibility:hidden}}
-@media (max-width:1023px),(prefers-reduced-motion:reduce){#splash{display:none}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+@media (max-width:600px){.sp-tile{width:140px;height:140px}.sp-name{font-size:26px}}
 .dquote{display:none}
 @media (min-width:1200px){
  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 420px at 88% -8%,rgba(56,189,248,.30),transparent 60%),radial-gradient(800px 520px at -5% 105%,rgba(99,102,241,.28),transparent 60%)}
