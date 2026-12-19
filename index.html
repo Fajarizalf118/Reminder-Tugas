@@ -190,6 +190,14 @@ body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
 @keyframes spFail{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
 @media (max-width:600px){.sp-tile{width:140px;height:140px}.sp-name{font-size:26px}}
+.ferr{display:block;color:#dc2626;font-size:12px;margin-top:4px}
+body.dark .ferr{color:#fca5a5}
+input.invalid,select.invalid{border-color:#dc2626}
+.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);font-weight:800;margin:16px 0 2px}
+.dtprev{font-size:13px;color:var(--muted);margin-top:8px}
+#taskModal .btnrow{position:sticky;bottom:0;margin:12px -20px -20px;padding:12px 20px 16px;background:var(--card);border-top:1px solid var(--border)}
+.toast.has-undo{pointer-events:auto}
+.tundo{margin-left:10px;background:#fff;color:#0b1f4d;border:none;border-radius:8px;padding:4px 10px;font:inherit;font-weight:700;cursor:pointer}
 .dquote{display:none}
 @media (min-width:1200px){
  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(900px 420px at 88% -8%,rgba(56,189,248,.30),transparent 60%),radial-gradient(800px 520px at -5% 105%,rgba(99,102,241,.28),transparent 60%)}
@@ -269,8 +277,8 @@ body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
   </div>
   <section class="dash" id="dash">
     <div class="dstats">
-      <div class="dcard"><small>Selesai</small><b id="dSel">0</b><em id="dSelOf">dari 0 agenda</em></div>
-      <div class="dcard"><small>Produktivitas minggu ini</small><b id="dProd">0%</b><em>agenda minggu ini yang selesai</em></div>
+      <div class="dcard"><small>Total selesai</small><b id="dSel">0</b><em id="dSelOf">dari 0 agenda</em></div>
+      <div class="dcard"><small>Produktivitas minggu ini</small><b id="dProd">0%</b><em id="dProdSub">agenda minggu ini yang selesai</em></div>
       <div class="dcard"><small>Tenggat terdekat</small><b id="dSoon">-</b><em id="dSoonName">Belum ada</em></div>
       <div class="dcard dquote"><span>“Langkah kecil,<br>hasil besar.”</span></div>
     </div>
@@ -338,11 +346,15 @@ body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
   <h2>👋 Siapa namamu?</h2>
   <label>Nama panggilan</label>
   <input id="nameInput" type="text" maxlength="30" placeholder="Contoh: Fajar">
+  <div id="bkSec" style="display:none"><label style="margin-top:18px">Cadangan data</label>
+    <div class="btnrow"><button class="btn" onclick="exportData()">📤 Ekspor</button><button class="btn" onclick="document.getElementById('impFile').click()">📥 Pulihkan</button></div>
+    <input type="file" id="impFile" accept="application/json,.json" style="display:none" onchange="readImport(this)"></div>
   <div class="btnrow"><button class="btn primary" onclick="saveUserName()">Simpan</button></div>
 </div></div>
 
 <div class="modal" id="taskModal"><div class="sheet">
   <h2 id="formTitle">Tambah Tugas</h2>
+  <p class="grp">Informasi dasar</p>
   <label>Jenis</label>
   <div class="typepick" id="typePick">
     <button type="button" data-type="tugas" onclick="pickType('tugas')">📘 Tugas</button>
@@ -354,14 +366,18 @@ body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
   <input id="fName" type="text" maxlength="100" placeholder="Contoh: Makalah Bab 2">
   <label id="lblCourse">Mata kuliah</label>
   <select id="fCourse"></select>
+  <p class="grp">Jadwal</p>
   <div class="row2">
-    <div><label id="lblDate">Tanggal tenggat</label><input id="fDate" type="date"></div>
-    <div><label>Jam</label><input id="fTime" type="time" value="23:59"></div>
+    <div><label id="lblDate">Tanggal tenggat</label><input id="fDate" type="date" oninput="updatePrev()" onchange="updatePrev()"></div>
+    <div><label>Jam</label><input id="fTime" type="time" value="23:59" oninput="updatePrev()" onchange="updatePrev()"></div>
   </div>
+  <p id="dtPrev" class="dtprev"></p>
+  <p class="grp">Pengumpulan</p>
   <label id="lblLink">Jenis pengumpulan (opsional)</label>
   <input type="hidden" id="fPlat"><div class="pgrid" id="platPick"></div>
   <p id="platHint" style="display:none;font-size:13px;color:var(--muted);margin-top:6px"></p>
   <input id="fLink" type="url" maxlength="300" placeholder="Tempel link (opsional)" style="display:none;margin-top:8px">
+  <p class="grp">Catatan</p>
   <label>Catatan (opsional)</label>
   <textarea id="fNotes" placeholder="Catatan tambahan..."></textarea>
   <div class="btnrow">
@@ -389,6 +405,14 @@ body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
   <div class="btnrow"><button class="btn" id="dtUndo">Tandai belum selesai</button><button class="btn danger" id="dtDel">Hapus</button></div>
 </div></div>
 
+<div class="modal" id="importModal"><div class="sheet">
+  <h2>📥 Pulihkan data</h2>
+  <p id="impInfo" style="margin-bottom:8px"></p>
+  <p style="color:var(--muted);font-size:13px">Gabungkan: menambah data yang belum ada. Ganti semua: menghapus data sekarang lalu memakai isi file.</p>
+  <div class="btnrow"><button class="btn" onclick="closeModal('importModal')">Batal</button></div>
+  <div class="btnrow"><button class="btn primary" onclick="doImport('merge')">Gabungkan</button><button class="btn danger" onclick="doImport('replace')">Ganti semua</button></div>
+</div></div>
+
 <div class="modal" id="courseModal"><div class="sheet">
   <h2>📚 Kelola Mata Kuliah</h2>
   <label>Nama mata kuliah baru</label>
@@ -403,7 +427,7 @@ body.dark .actions .del{background:rgba(220,38,38,.18);color:#fca5a5}
 
 <div class="modal" id="confirmModal"><div class="sheet">
   <h2>🗑️ Hapus agenda ini?</h2>
-  <p style="color:var(--muted)">Data yang dihapus tidak bisa dikembalikan.</p>
+  <p style="color:var(--muted)">Kamu punya beberapa detik untuk mengurungkan setelah dihapus.</p>
   <div class="btnrow">
     <button class="btn" onclick="closeModal('confirmModal')">Batal</button>
     <button class="btn danger" onclick="confirmDelete()">Hapus</button>
@@ -520,7 +544,8 @@ function renderDash(){
   el('dSel').textContent=done;el('dSelOf').textContent='dari '+tasks.length+' agenda';
   const ws=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),we=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()+7);
   const wk=tasks.filter(t=>{const d=dueOf(t);return d>=ws&&d<we;});
-  el('dProd').textContent=(wk.length?Math.round(wk.filter(t=>t.completed).length/wk.length*100):0)+'%';
+  const wd=wk.filter(t=>t.completed).length;
+  el('dProd').textContent=(wk.length?Math.round(wd/wk.length*100):0)+'%';el('dProdSub').textContent=wd+' dari '+wk.length+' agenda minggu ini';
   const up=tasks.filter(t=>!t.completed&&dueOf(t)>=n).sort((a,b)=>dueOf(a)-dueOf(b));
   el('dSoon').textContent=up[0]?dleft(up[0]):'-';el('dSoonName').textContent=up[0]?up[0].name:'Belum ada';
   el('dNext').innerHTML=up.slice(0,3).map(t=>'<div class="dnx"><div><b>'+esc(t.name)+'</b><small>'+esc(fmtDate(t))+'</small></div><span>'+dleft(t)+'</span></div>').join('')||'<p class="dempty">Tidak ada tenggat mendatang.</p>';
@@ -533,7 +558,7 @@ function renderDash(){
   el('dChart').innerHTML=bk.map((b,i)=>'<div class="dcol"><div class="dbar" title="'+b[1]+' selesai dari '+b[0]+'"><div class="dtot" style="height:'+(b[0]/mx*100)+'%"><div class="ddone" style="height:'+(b[0]?b[1]/b[0]*100:0)+'%"></div></div></div><span>'+labels[i]+'</span></div>').join('');
 }
 let lang=localStorage.getItem('lang')||'id';
-const EN={"Ubah nama": "Change name", "Mode gelap": "Dark mode", "Agenda Kuliah": "Course Planner", "Tahu mana dulu, selesai satu per satu.": "Know what comes first, finish one by one.", "TERA / Beranda": "TERA / Home", "Fokus Hari Ini": "Today’s Focus", "Lihat tugas →": "View task →", "✓ Selesai": "✓ Done", "Tambah agenda +": "Add item +", "Tambah agenda": "Add item", "Tidak ada tugas aktif": "No active tasks", "Belum ada tenggat yang bisa ditampilkan": "No deadlines to show yet", "Agenda lagi kosong": "Your agenda is empty", "Kamu bisa menambahkan tugas saat ada agenda baru.": "Add a task whenever something new comes up.", "Tambahkan agenda pertamamu untuk mulai.": "Add your first item to get started.", "Siap untuk tugas baru": "Ready for a new task", "Perlu perhatian": "Needs attention", "Hari ini": "Today", "Besok": "Tomorrow", "Tenggat berikutnya": "Next deadline", "Halo!": "Hello!", "Progres selesai": "Progress", "Selesai": "Done", "Produktivitas minggu ini": "Weekly productivity", "agenda minggu ini yang selesai": "items done this week", "Tenggat terdekat": "Next deadline", "Belum ada": "None yet", "“Langkah kecil,": "“Small steps,", "hasil besar.”": "big results.”", "Ringkasan Aktivitas": "Activity Summary", "Minggu": "Week", "Bulan": "Month", "Biru: selesai. Abu-biru: total agenda per periode tenggat.": "Blue: done. Grey-blue: total items per due period.", "Tenggat Terdekat": "Upcoming Deadlines", "Tidak ada tenggat mendatang.": "No upcoming deadlines.", "Sen": "Mon", "Sel": "Tue", "Rab": "Wed", "Kam": "Thu", "Jum": "Fri", "Sab": "Sat", "Min": "Sun", "Mei": "May", "Agu": "Aug", "Okt": "Oct", "Des": "Dec", "M1": "W1", "M2": "W2", "M3": "W3", "M4": "W4", "M5": "W5", "Semua": "All", "Tugas": "Tasks", "Ujian": "Exams", "Aktivitas": "Activities", "Belum": "Not done", "📚 Kelola Mata Kuliah": "📚 Manage Courses", "📥 Unduh .ics": "📥 Download .ics", "✅ Selesai": "✅ Done", "⚡ Mendesak": "⚡ Urgent", "⚡ Segera": "⚡ Soon", "⏳ Tepat waktu": "⏳ On time", "↩️ Belum": "↩️ Not done", "📝 Catatan": "📝 Notes", "Lihat detail →": "View details →", "Kuis": "Quiz", "Praktikum": "Practical", "Lomba": "Competition", "Organisasi": "Organization", "Lainnya": "Other", "Jenis": "Type", "Jenis ujian": "Exam type", "Jenis aktivitas": "Activity type", "Nama tugas": "Task name", "Nama ujian": "Exam name", "Nama aktivitas": "Activity name", "Mata kuliah": "Course", "Mata kuliah (opsional)": "Course (optional)", "Tanggal tenggat": "Due date", "Tanggal ujian": "Exam date", "Tanggal aktivitas": "Activity date", "Jam": "Time", "Jenis pengumpulan (opsional)": "Submission method (optional)", "Tempat ujian (opsional)": "Exam venue (optional)", "Tempat pendaftaran (opsional)": "Registration place (optional)", "Catatan (opsional)": "Notes (optional)", "Contoh: Makalah Bab 2": "e.g. Chapter 2 paper", "Contoh: UTS Akuntansi": "e.g. Accounting midterm", "Contoh: Seminar Bisnis Digital": "e.g. Digital Business Seminar", "Catatan tambahan...": "Additional notes...", "Tempel link (opsional)": "Paste link (optional)", "Batal": "Cancel", "Simpan": "Save", "Tutup": "Close", "Hapus": "Delete", "Tandai belum selesai": "Mark as not done", "Tanpa tautan": "No link", "⚙️ Tambah atau atur tempat...": "⚙️ Add or manage...", "Atur": "Manage", "Offline (Langsung)": "Offline (In person)", "👋 Siapa namamu?": "👋 What’s your name?", "Nama panggilan": "Nickname", "Nama mata kuliah baru": "New course name", "Contoh: Manajemen Pemasaran": "e.g. Marketing Management", "Pilih ikon": "Choose an icon", "+ Tambah Mata Kuliah": "+ Add Course", "Daftar mata kuliah": "Course list", "🗑️ Hapus agenda ini?": "🗑️ Delete this item?", "Data yang dihapus tidak bisa dikembalikan.": "Deleted data cannot be restored.", "🔗 Tempat Pengumpulan": "🔗 Submission Methods", "Nama tempat baru": "New method name", "Contoh: Telegram Dosen": "e.g. Lecturer’s Telegram", "Tautan tetap (opsional)": "Fixed link (optional)", "Isi kalau tautannya selalu sama, misalnya e-learning kampus": "Fill in if the link is always the same, e.g. the campus e-learning", "+ Tambah Tempat": "+ Add Method", "Daftar tempat": "Method list", "Belum ada tempat.": "No methods yet.", "Ketuk tombol + untuk menambah.": "Tap + to add.", "Jenis:": "Type:", "Mata kuliah:": "Course:", "Waktu:": "Time:", "Status:": "Status:", "Pengumpulan:": "Submission:", "Tautan:": "Link:", "Catatan:": "Notes:", "Tentang TERA": "About TERA", "TERA — Agenda Kuliah ·": "TERA — Course Planner ·", "— Tenggat, Rencana, dan Agenda.": "— Deadlines, Plans, and Agendas.", "Dikembangkan oleh": "Developed by", "Versi pertama TERA tercatat di Kementerian Hukum RI. Nomor Pencatatan: 001701783.": "The first version of TERA is registered with the Ministry of Law of Indonesia. Registration No.: 001701783.", "Isi nama dulu ya": "Please enter your name", "Mata kuliah sudah ada": "Course already exists", "Isi nama mata kuliah": "Enter a course name", "Mata kuliah ditambahkan": "Course added", "Sisakan minimal 1 mata kuliah": "Keep at least 1 course", "Mata kuliah dihapus": "Course deleted", "Lengkapi nama, mata kuliah, tanggal, dan jam": "Fill in name, course, date, and time", "Lengkapi nama, tanggal, dan jam": "Fill in name, date, and time", "Dihapus": "Deleted", "Belum ada tugas untuk diekspor": "Nothing to export yet", "File .ics diunduh": ".ics file downloaded", "Tautan tidak valid. Awali dengan https://": "Invalid link. Start with https://", "Tautan disimpan": "Link saved", "Isi nama tempat": "Enter a method name", "Tempat sudah ada": "Method already exists", "Tempat ditambahkan": "Method added", "Tempat dihapus": "Method deleted"};
+const EN={"Ubah nama": "Change name", "Mode gelap": "Dark mode", "Agenda Kuliah": "Course Planner", "Tahu mana dulu, selesai satu per satu.": "Know what comes first, finish one by one.", "TERA / Beranda": "TERA / Home", "Fokus Hari Ini": "Today’s Focus", "Lihat tugas →": "View task →", "✓ Selesai": "✓ Done", "Tambah agenda +": "Add item +", "Tambah agenda": "Add item", "Tidak ada tugas aktif": "No active tasks", "Belum ada tenggat yang bisa ditampilkan": "No deadlines to show yet", "Agenda lagi kosong": "Your agenda is empty", "Kamu bisa menambahkan tugas saat ada agenda baru.": "Add a task whenever something new comes up.", "Tambahkan agenda pertamamu untuk mulai.": "Add your first item to get started.", "Siap untuk tugas baru": "Ready for a new task", "Perlu perhatian": "Needs attention", "Hari ini": "Today", "Besok": "Tomorrow", "Tenggat berikutnya": "Next deadline", "Halo!": "Hello!", "Progres selesai": "Progress", "Selesai": "Done", "Produktivitas minggu ini": "Weekly productivity", "agenda minggu ini yang selesai": "items done this week", "Tenggat terdekat": "Next deadline", "Belum ada": "None yet", "“Langkah kecil,": "“Small steps,", "hasil besar.”": "big results.”", "Ringkasan Aktivitas": "Activity Summary", "Minggu": "Week", "Bulan": "Month", "Biru: selesai. Abu-biru: total agenda per periode tenggat.": "Blue: done. Grey-blue: total items per due period.", "Tenggat Terdekat": "Upcoming Deadlines", "Tidak ada tenggat mendatang.": "No upcoming deadlines.", "Sen": "Mon", "Sel": "Tue", "Rab": "Wed", "Kam": "Thu", "Jum": "Fri", "Sab": "Sat", "Min": "Sun", "Mei": "May", "Agu": "Aug", "Okt": "Oct", "Des": "Dec", "M1": "W1", "M2": "W2", "M3": "W3", "M4": "W4", "M5": "W5", "Semua": "All", "Tugas": "Tasks", "Ujian": "Exams", "Aktivitas": "Activities", "Belum": "Not done", "📚 Kelola Mata Kuliah": "📚 Manage Courses", "📥 Unduh .ics": "📥 Download .ics", "✅ Selesai": "✅ Done", "⚡ Mendesak": "⚡ Urgent", "⚡ Segera": "⚡ Soon", "⏳ Tepat waktu": "⏳ On time", "↩️ Belum": "↩️ Not done", "📝 Catatan": "📝 Notes", "Lihat detail →": "View details →", "Kuis": "Quiz", "Praktikum": "Practical", "Lomba": "Competition", "Organisasi": "Organization", "Lainnya": "Other", "Jenis": "Type", "Jenis ujian": "Exam type", "Jenis aktivitas": "Activity type", "Nama tugas": "Task name", "Nama ujian": "Exam name", "Nama aktivitas": "Activity name", "Mata kuliah": "Course", "Mata kuliah (opsional)": "Course (optional)", "Tanggal tenggat": "Due date", "Tanggal ujian": "Exam date", "Tanggal aktivitas": "Activity date", "Jam": "Time", "Jenis pengumpulan (opsional)": "Submission method (optional)", "Tempat ujian (opsional)": "Exam venue (optional)", "Tempat pendaftaran (opsional)": "Registration place (optional)", "Catatan (opsional)": "Notes (optional)", "Contoh: Makalah Bab 2": "e.g. Chapter 2 paper", "Contoh: UTS Akuntansi": "e.g. Accounting midterm", "Contoh: Seminar Bisnis Digital": "e.g. Digital Business Seminar", "Catatan tambahan...": "Additional notes...", "Tempel link (opsional)": "Paste link (optional)", "Batal": "Cancel", "Simpan": "Save", "Tutup": "Close", "Hapus": "Delete", "Tandai belum selesai": "Mark as not done", "Tanpa tautan": "No link", "⚙️ Tambah atau atur tempat...": "⚙️ Add or manage...", "Atur": "Manage", "Offline (Langsung)": "Offline (In person)", "👋 Siapa namamu?": "👋 What’s your name?", "Nama panggilan": "Nickname", "Nama mata kuliah baru": "New course name", "Contoh: Manajemen Pemasaran": "e.g. Marketing Management", "Pilih ikon": "Choose an icon", "+ Tambah Mata Kuliah": "+ Add Course", "Daftar mata kuliah": "Course list", "🗑️ Hapus agenda ini?": "🗑️ Delete this item?", "🔗 Tempat Pengumpulan": "🔗 Submission Methods", "Nama tempat baru": "New method name", "Contoh: Telegram Dosen": "e.g. Lecturer’s Telegram", "Tautan tetap (opsional)": "Fixed link (optional)", "Isi kalau tautannya selalu sama, misalnya e-learning kampus": "Fill in if the link is always the same, e.g. the campus e-learning", "+ Tambah Tempat": "+ Add Method", "Daftar tempat": "Method list", "Belum ada tempat.": "No methods yet.", "Ketuk tombol + untuk menambah.": "Tap + to add.", "Jenis:": "Type:", "Mata kuliah:": "Course:", "Waktu:": "Time:", "Status:": "Status:", "Pengumpulan:": "Submission:", "Tautan:": "Link:", "Catatan:": "Notes:", "Tentang TERA": "About TERA", "TERA — Agenda Kuliah ·": "TERA — Course Planner ·", "— Tenggat, Rencana, dan Agenda.": "— Deadlines, Plans, and Agendas.", "Dikembangkan oleh": "Developed by", "Versi pertama TERA tercatat di Kementerian Hukum RI. Nomor Pencatatan: 001701783.": "The first version of TERA is registered with the Ministry of Law of Indonesia. Registration No.: 001701783.", "Isi nama dulu ya": "Please enter your name", "Mata kuliah sudah ada": "Course already exists", "Isi nama mata kuliah": "Enter a course name", "Mata kuliah ditambahkan": "Course added", "Sisakan minimal 1 mata kuliah": "Keep at least 1 course", "Mata kuliah dihapus": "Course deleted", "Lengkapi nama, mata kuliah, tanggal, dan jam": "Fill in name, course, date, and time", "Lengkapi nama, tanggal, dan jam": "Fill in name, date, and time", "Dihapus": "Deleted", "Belum ada tugas untuk diekspor": "Nothing to export yet", "File .ics diunduh": ".ics file downloaded", "Tautan tidak valid. Awali dengan https://": "Invalid link. Start with https://", "Tautan disimpan": "Link saved", "Isi nama tempat": "Enter a method name", "Tempat sudah ada": "Method already exists", "Tempat ditambahkan": "Method added", "Tempat dihapus": "Method deleted", "Nama wajib diisi": "Name is required", "Pilih mata kuliah": "Choose a course", "Tanggal wajib diisi": "Date is required", "Jam wajib diisi": "Time is required", "Informasi dasar": "Basic info", "Jadwal": "Schedule", "Pengumpulan": "Submission", "Catatan": "Notes", "Total selesai": "Total done", "Agenda dihapus": "Item deleted", "Urungkan": "Undo", "Agenda dikembalikan": "Item restored", "Kamu punya beberapa detik untuk mengurungkan setelah dihapus.": "You have a few seconds to undo after deleting.", "Cadangan data": "Data backup", "📤 Ekspor": "📤 Export", "📥 Pulihkan": "📥 Restore", "📥 Pulihkan data": "📥 Restore data", "Gabungkan": "Merge", "Ganti semua": "Replace all", "Gabungkan: menambah data yang belum ada. Ganti semua: menghapus data sekarang lalu memakai isi file.": "Merge: adds data that does not exist yet. Replace all: deletes current data and uses the file’s content.", "File cadangan tidak valid": "Invalid backup file", "Data dipulihkan": "Data restored", "Cadangan diunduh": "Backup downloaded"};
 const TW={Agenda:'Item',Tugas:'Task',Ujian:'Exam',Aktivitas:'Activity'},PL={agenda:'items',tugas:'tasks',ujian:'exams',aktivitas:'activities'},SUBW={Kuis:'Quiz',Praktikum:'Practical',Lomba:'Competition',Organisasi:'Organization',Lainnya:'Other'};
 const DAYS={Min:'Sun',Sen:'Mon',Sel:'Tue',Rab:'Wed',Kam:'Thu',Jum:'Fri',Sab:'Sat'},MONS={Jan:'Jan',Feb:'Feb',Mar:'Mar',Apr:'Apr',Mei:'May',Jun:'Jun',Jul:'Jul',Agu:'Aug',Sep:'Sep',Okt:'Oct',Nov:'Nov',Des:'Dec'};
 const tw=w=>TW[w.charAt(0).toUpperCase()+w.slice(1)]||w;
@@ -546,6 +571,9 @@ function inner(s){
   return s;
 }
 const RX=[
+ [/^(\d+) dari (\d+) agenda minggu ini$/,'$1 of $2 items this week'],
+ [/^Hapus "(.+)"\? Dipakai oleh (\d+) agenda\. Agenda itu tetap tersimpan dengan nama mata kuliah ini\.$/,'Delete "$1"? Used by $2 items. Those items keep this course name.'],
+ [/^File berisi (\d+) agenda, (\d+) mata kuliah, (\d+) tempat pengumpulan\. Pilih cara memulihkan\.$/,'The file contains $1 items, $2 courses, $3 submission methods. Choose how to restore.'],
  [/^Selamat (pagi|siang|sore|malam)/,(m,w)=>'Good '+{pagi:'morning',siang:'afternoon',sore:'evening',malam:'evening'}[w]],
  [/^((?:＋|\+) )?(Tambah|Edit) (Agenda|Tugas|Ujian|Aktivitas)$/,(m,p,v,w)=>(p||'')+(v==='Tambah'?'Add':'Edit')+' '+tw(w)],
  [/^(📘|📝|🎯) (Tugas|Ujian|Aktivitas)(?: · (.+))?$/,(m,i,w,s)=>i+' '+tw(w)+(s?' · '+(SUBW[s]||s):'')],
@@ -598,11 +626,76 @@ new MutationObserver(ms=>{
   });
 }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 function applyLang(){
-  document.documentElement.lang=lang;
+  document.documentElement.lang=lang;updatePrev();
   document.getElementById('langBtn').textContent=lang.toUpperCase();
   walk(document.body);
 }
 function toggleLang(){lang=lang==='id'?'en':'id';localStorage.setItem('lang',lang);applyLang();}
+function setErr(id,msg){
+  const el=document.getElementById(id);let n=el.parentNode.querySelector('.ferr[data-for="'+id+'"]');
+  if(!n){n=document.createElement('small');n.className='ferr';n.dataset.for=id;el.insertAdjacentElement('afterend',n);}
+  n.textContent=msg||'';el.classList.toggle('invalid',!!msg);
+}
+function clearErrs(){['fName','fCourse','fDate','fTime'].forEach(i=>setErr(i,''));}
+function updatePrev(){
+  const d=document.getElementById('fDate').value,tm=document.getElementById('fTime').value,p=document.getElementById('dtPrev');
+  const x=(d&&tm)?new Date(d+'T'+tm):null;if(!x||isNaN(x)){p.textContent='';return;}
+  const en=lang==='en';
+  const H=en?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']:['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const B=en?['January','February','March','April','May','June','July','August','September','October','November','December']:['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const hm=String(x.getHours()).padStart(2,'0')+(en?':':'.')+String(x.getMinutes()).padStart(2,'0');
+  p.textContent='📅 '+H[x.getDay()]+(en?', '+B[x.getMonth()]+' '+x.getDate()+', ':', '+x.getDate()+' '+B[x.getMonth()]+' ')+x.getFullYear()+' · '+hm;
+}
+let lastDel=null,toastTimer,impData=null;
+function toastUndo(msg){
+  const t=document.getElementById('toast');t.innerHTML='';
+  const sp=document.createElement('span');sp.textContent=msg+' ';
+  const b=document.createElement('button');b.className='tundo';b.textContent='Urungkan';b.onclick=undoDelete;
+  t.append(sp,b);t.classList.add('show','has-undo');clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.classList.remove('show','has-undo');lastDel=null;},6000);
+}
+function undoDelete(){
+  if(!lastDel)return;tasks.push(lastDel);lastDel=null;saveTasks();renderTasks();
+  document.getElementById('toast').classList.remove('show','has-undo');toast('Agenda dikembalikan');
+}
+function exportData(){
+  const o={app:'TERA',version:2,exportedAt:new Date().toISOString(),userName:userName,tasks:tasks,courses:courses,platforms:platforms};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));
+  a.download='tera-cadangan-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('Cadangan diunduh');
+}
+function readImport(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const o=JSON.parse(r.result);
+      if(!o||o.app!=='TERA'||!Array.isArray(o.tasks))throw 0;
+      const T=o.tasks.filter(x=>x&&typeof x.name==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.dueDate)&&/^\d{2}:\d{2}$/.test(x.dueTime)).map((x,i)=>({id:+x.id||Date.now()+i,type:TYPES[x.type]?x.type:'tugas',sub:String(x.sub||''),name:x.name.slice(0,100),course:String(x.course||''),dueDate:x.dueDate,dueTime:x.dueTime,notes:String(x.notes||'').slice(0,500),link:safeUrl(x.link),plat:String(x.plat||''),completed:!!x.completed,createdAt:x.createdAt||new Date().toISOString()}));
+      const C=(Array.isArray(o.courses)?o.courses:[]).filter(c=>c&&typeof c.name==='string'&&c.name.trim()).map((c,i)=>({id:+c.id||Date.now()+i,name:c.name.slice(0,50),icon:String(c.icon||'📘')}));
+      const P=(Array.isArray(o.platforms)?o.platforms:[]).filter(p=>p&&typeof p.name==='string'&&p.name.trim()).map((p,i)=>({id:+p.id||Date.now()+i,name:p.name.slice(0,40),icon:String(p.icon||'🔗'),url:safeUrl(p.url),nolink:!!p.nolink}));
+      impData={T,C,P};
+      document.getElementById('impInfo').textContent='File berisi '+T.length+' agenda, '+C.length+' mata kuliah, '+P.length+' tempat pengumpulan. Pilih cara memulihkan.';
+      closeModal('nameModal');openModal('importModal');
+    }catch(e){toast('File cadangan tidak valid');}
+  };
+  r.readAsText(f);
+}
+function doImport(mode){
+  if(!impData)return;const {T,C,P}=impData;
+  if(mode==='replace'){tasks=T;courses=C.length?C:DEFAULT_COURSES.slice();platforms=P;}
+  else{
+    const ids=new Set(tasks.map(t=>t.id));
+    T.forEach(t=>{if(!ids.has(t.id)){ids.add(t.id);tasks.push(t);}});
+    C.forEach(c=>{if(!courses.some(x=>x.name===c.name))courses.push(c);});
+    P.forEach(p=>{if(!platforms.some(x=>x.name===p.name))platforms.push(p);});
+  }
+  impData=null;saveTasks();saveCourses();savePlatforms();renderTasks();closeModal('importModal');toast('Data dipulihkan');
+}
+function foldLine(l){
+  if(l.length<=73)return l;const o=[l.slice(0,73)];l=l.slice(73);
+  while(l.length>72){o.push(' '+l.slice(0,72));l=l.slice(72);}
+  o.push(' '+l);return o.join('\r\n');
+}
 function typeOf(t){return TYPES[t.type]?t.type:'tugas';}
 function setCat(c){
   curCat=c;
@@ -648,7 +741,7 @@ function updateGreeting(){
   const w=h<11?'pagi':h<15?'siang':h<18?'sore':'malam';
   document.getElementById('greeting').textContent='Selamat '+w+(userName?', '+userName:'')+'!';
 }
-function openName(){document.getElementById('nameInput').value=userName;openModal('nameModal');}
+function openName(){document.getElementById('bkSec').style.display='block';document.getElementById('nameInput').value=userName;openModal('nameModal');}
 function saveUserName(){
   const v=document.getElementById('nameInput').value.trim();
   if(!v){toast('Isi nama dulu ya');return;}
@@ -695,13 +788,14 @@ function deleteCourse(id){
   if(courses.length<=1){toast('Sisakan minimal 1 mata kuliah');return;}
   const c=courses.find(x=>x.id===id);
   if(!c)return;
-  if(!confirm(L('Hapus "'+c.name+'"? Tugas lama tetap tersimpan.')))return;
+  const n=tasks.filter(t=>t.course===c.name).length;
+  if(!confirm(L(n?'Hapus "'+c.name+'"? Dipakai oleh '+n+' agenda. Agenda itu tetap tersimpan dengan nama mata kuliah ini.':'Hapus "'+c.name+'"? Tugas lama tetap tersimpan.')))return;
   courses=courses.filter(x=>x.id!==id);
   saveCourses();renderCourseList();renderTasks();toast('Mata kuliah dihapus');
 }
 
 function openTaskForm(){
-  editId=null;
+  editId=null;clearErrs();
   document.getElementById('fName').value='';
   document.getElementById('fDate').value='';
   document.getElementById('fNotes').value='';
@@ -710,20 +804,20 @@ function openTaskForm(){
   const t=curCat==='all'?'tugas':curCat;
   fillCourseSelect('',!TYPES[t].needCourse);
   pickType(t);
-  document.getElementById('fTime').value=TYPES[t].time;
+  document.getElementById('fTime').value=TYPES[t].time;updatePrev();
   openModal('taskModal');
 }
 
 function editTask(id){
   const t=tasks.find(x=>x.id===id);if(!t)return;
-  editId=id;
+  editId=id;clearErrs();
   const ty=typeOf(t);
   document.getElementById('fName').value=t.name;
   fillCourseSelect(t.course||'',!TYPES[ty].needCourse);
   pickType(ty);
   if(t.sub)document.getElementById('fSub').value=t.sub;
   document.getElementById('fDate').value=t.dueDate;
-  document.getElementById('fTime').value=t.dueTime;
+  document.getElementById('fTime').value=t.dueTime;updatePrev();
   document.getElementById('fNotes').value=t.notes||'';
   document.getElementById('fLink').value=t.link||'';
   fillPlatSelect(t.plat||'');
@@ -743,7 +837,8 @@ function saveTask(){
   const skip=!!(pf&&(pf.url||pf.nolink));
   const link=skip?'':safeUrl(linkRaw);
   if(!skip&&linkRaw&&!link){toast('Tautan tidak valid. Awali dengan https://');return;}
-  if(!name||!date||!time||(T.needCourse&&!course)){toast(T.needCourse?'Lengkapi nama, mata kuliah, tanggal, dan jam':'Lengkapi nama, tanggal, dan jam');return;}
+  setErr('fName',name?'':'Nama wajib diisi');setErr('fCourse',(T.needCourse&&!course)?'Pilih mata kuliah':'');setErr('fDate',date?'':'Tanggal wajib diisi');setErr('fTime',time?'':'Jam wajib diisi');
+  if(!name||!date||!time||(T.needCourse&&!course)){const bad=document.querySelector('#taskModal .invalid');if(bad)bad.focus();return;}
   if(editId){
     const t=tasks.find(x=>x.id===editId);
     if(t){t.type=formType;t.sub=sub;t.name=name;t.course=course;t.dueDate=date;t.dueTime=time;t.notes=notes;t.link=link;t.plat=plat;}
@@ -782,8 +877,9 @@ function toggleComplete(id){
 }
 function deleteTask(id){deleteId=id;openModal('confirmModal');}
 function confirmDelete(){
+  lastDel=tasks.find(t=>t.id===deleteId)||null;
   tasks=tasks.filter(t=>t.id!==deleteId);
-  saveTasks();renderTasks();closeModal('confirmModal');toast('Dihapus');
+  saveTasks();renderTasks();closeModal('confirmModal');toastUndo('Agenda dihapus');
 }
 function toggleNotes(id){const e=document.getElementById('notes-'+id);if(e)e.classList.toggle('show');}
 function setFilter(f){
@@ -853,9 +949,9 @@ function renderTasksNow(){
   document.getElementById('progressLabel').textContent=curCat==='all'?'Progres selesai':'Progres '+TYPES[curCat].label.toLowerCase()+' selesai';
   document.getElementById('progressText').textContent=done+'/'+scope.length;
   document.getElementById('progressFill').style.width=(scope.length?Math.round(done/scope.length*100):0)+'%';
-  const open=t=>!t.completed&&statusOf(t)!=='passed';
-  document.getElementById('cnt-all').textContent=tasks.filter(open).length;
-  ['tugas','ujian','kegiatan'].forEach(k=>{document.getElementById('cnt-'+k).textContent=tasks.filter(t=>typeOf(t)===k&&open(t)).length;});
+  const stOk=t=>currentFilter==='completed'?t.completed:currentFilter==='pending'?!t.completed:true;
+  document.getElementById('cnt-all').textContent=tasks.filter(stOk).length;
+  ['tugas','ujian','kegiatan'].forEach(k=>{document.getElementById('cnt-'+k).textContent=tasks.filter(t=>typeOf(t)===k&&stOk(t)).length;});
   const box=document.getElementById('tasksList');
   box.innerHTML='';
   const em=document.getElementById('emptyState');
@@ -903,7 +999,7 @@ function icsUtc(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,
 function escICS(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
 function exportToICS(){
   if(!tasks.length){toast('Belum ada tugas untuk diekspor');return;}
-  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TERA Agenda Kuliah//ID\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Tugas Kuliah TERA\r\nX-WR-TIMEZONE:Asia/Jakarta\r\n';
+  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TERA Agenda Kuliah//ID\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:Tugas Kuliah TERA\r\nX-WR-TIMEZONE:Asia/Jakarta\r\nBEGIN:VTIMEZONE\r\nTZID:Asia/Jakarta\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0700\r\nTZOFFSETTO:+0700\r\nTZNAME:WIB\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\n';
   const now=icsUtc(new Date());
   tasks.forEach(t=>{
     const start=dueOf(t);
@@ -916,6 +1012,7 @@ function exportToICS(){
        'BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-P1D\r\nDESCRIPTION:'+escICS('H-1: '+t.name)+'\r\nEND:VALARM\r\nEND:VEVENT\r\n';
   });
   s+='END:VCALENDAR\r\n';
+  s=s.split('\r\n').map(foldLine).join('\r\n');
   const blob=new Blob([s],{type:'text/calendar;charset=utf-8'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -1068,7 +1165,7 @@ window.addEventListener('load',()=>{const f=document.getElementById('fab');f.cla
       desk.remove();
     }
   }
-  window.addEventListener('load',()=>{layout();applyLang();});
+  window.addEventListener('load',()=>{layout();applyLang();['fName','fCourse','fDate','fTime'].forEach(i=>{const e=document.getElementById(i);['input','change'].forEach(ev=>e.addEventListener(ev,()=>setErr(i,'')));});});
   mq.addEventListener('change',layout);
 })();
 (function(){
@@ -1129,7 +1226,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.s
       <p><strong>TERA</strong> — Tenggat, Rencana, dan Agenda.</p>
       <p><em>Tahu mana dulu, selesai satu per satu.</em></p>
       <p>Dikembangkan oleh <strong>Fajar Rizki Alfian</strong>.</p>
-      <p>Versi pertama TERA tercatat di Kementerian Hukum RI. Nomor Pencatatan: 001701783.</p>
+      <p>TERA tercatat di Kementerian Hukum RI. Nomor Pencatatan: 001701783.</p>
     </div>
     <div class="btnrow">
       <button type="button" class="btn primary"
